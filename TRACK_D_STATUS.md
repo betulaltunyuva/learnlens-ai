@@ -67,6 +67,8 @@ its units from the knowledge base.
   punctuation and line breaks are normalized before matching a small set of
   Turkish/English refusal phrases. No extra LLM call.
 - Personalization instructions explicitly may not add unsupported facts.
+- Answers are written in the language of the student's question, also when the
+  material is in another language; only the refusal sentence stays verbatim.
 
 ## Unified knowledge base and knowledge tags
 
@@ -210,6 +212,12 @@ questions on *Kümeleme.pptx* + 1 off-material question) through the same
 pipeline. Per case: four RAGAS metrics (in-material), refusal correctness, and
 whether the expected citation appears in the retrieved sources or the answer.
 
+*Kümeleme.pptx* is course material and is not included in the repository. An
+English sample lecture (`sample_materials/`: PPTX, PDF, narrated video) and its
+own test set (`sample_materials/evaluation_testset_sample.json`, 5 in-material +
+1 off-material question) are included; copy that file over
+`evaluation_testset.json` to benchmark the sample material.
+
 - **Quick Benchmark** (default, quota-safe): the off-material case first (cheapest,
   no RAGAS calls), then the first 2 in-material cases. **Full Benchmark**: all 6.
 - 5 s pause between cases. On a Gemini 429 / `RESOURCE_EXHAUSTED` the case is
@@ -272,7 +280,9 @@ multi-user accounts.
 - Gemini free-tier quotas are small: a Full Benchmark (≈ 10+ calls per in-material
   case through RAGAS) often hits 429; use Quick Benchmark and retry after reset.
 - The benchmark is small (6 cases, one deck). Expected-source matching assumes the
-  deck is uploaded as `Kümeleme.pptx` with the listed slide numbers.
+  deck is uploaded as `Kümeleme.pptx` with the listed slide numbers; that deck is
+  not redistributed, so the English sample set in `sample_materials/` is the
+  reproducible option.
 - Refusal detection is phrase-based: a refusal worded completely differently
   would not be recognized.
 - RAGAS uses the same Gemini model family as judge (possible self-evaluation bias);
@@ -301,10 +311,13 @@ committed and recreated with the default set if missing.
 ## Demo flow
 
 1. **Learner Profile** — set level, goal, style.
-2. **Slide Understanding** — upload `Kümeleme.pptx`; optionally a PDF and a video.
+2. **Slide / PDF / Video Understanding** — upload the files from `sample_materials/`
+   (or your own lecture material).
 3. **Learner Profile → Start Diagnostic** (3 questions) — level and starting difficulty.
-4. **Unified Tutor** — ask "Minkowski uzaklığı nedir?" (cited answer + learner-model
-   update), then an off-material question (refusal). Open *🧩 Knowledge Structure*.
+4. **Unified Tutor** — ask "When should I use hierarchical clustering instead of
+   k-means?" (one answer citing slides, a PDF page and a video timestamp, plus a
+   learner-model update), then "What is backpropagation in neural networks?"
+   (refusal). Open *🧩 Knowledge Structure*.
 5. **Adaptive Assessment** — answer a few questions; show difficulty adapting.
 6. **Mastery Dashboard** — accuracy, EMA mastery, recommended focus,
    Likely Misconceptions.

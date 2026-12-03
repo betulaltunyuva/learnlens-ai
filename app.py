@@ -6688,8 +6688,8 @@ with tab6:
     else:
 
         st.info(
-            "No slides uploaded yet. Upload a .pptx deck — for the "
-            "benchmark demo use Kümeleme.pptx."
+            "No slides uploaded yet. Upload a .pptx deck — for a "
+            "quick demo use sample_materials/Clustering_Lecture.pptx."
         )
 
         # Uploader emptied: remove the slide part of the
@@ -6804,7 +6804,10 @@ with tab7:
 
                 question = st.text_input(
                     "Ask LearnLens a question:",
-                    placeholder="e.g. Minkowski uzaklığı nedir?",
+                    placeholder=(
+                        "e.g. When should I use hierarchical "
+                        "clustering instead of k-means?"
+                    ),
                     key="unified_question"
                 )
 
@@ -8036,8 +8039,10 @@ with tab9:
 
         st.info(
             "No learning materials yet. Upload materials first — "
-            "for the benchmark test set, upload Kümeleme.pptx in "
-            "📽️ Slide Understanding."
+            "for a quick demo, the files in sample_materials/; "
+            "their benchmark test set is "
+            "sample_materials/evaluation_testset_sample.json "
+            "(see README)."
         )
 
     else:
@@ -8075,7 +8080,8 @@ with tab9:
         evaluation_question = st.text_input(
             "Test question",
             placeholder=(
-                "Example: Minkowski uzaklığı nedir?"
+                "Example: What does the k-means algorithm "
+                "minimize?"
             ),
             key="evaluation_question"
         )
