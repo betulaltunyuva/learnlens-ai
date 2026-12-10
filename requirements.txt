@@ -18,11 +18,11 @@ python-dotenv>=1.0
 
 # RAGAS evaluation. Pinned: the app uses the 0.4.x APIs
 # (ragas.metrics.collections, llm_factory with an AsyncOpenAI client).
-ragas==0.4.3
+ragas==0.4.4
 
 # OpenAI-compatible client used by RAGAS against Gemini's
 # OpenAI-compatible endpoint (no OpenAI account needed; tested 1.109.1)
 openai>=1.40,<2
 
-# Pinned for compatibility with ragas 0.4.3's import chain.
+# Pinned for compatibility with ragas 0.4.4's import chain.
 langchain-community==0.3.31
