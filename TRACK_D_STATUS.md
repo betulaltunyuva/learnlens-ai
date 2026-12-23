@@ -34,7 +34,9 @@ Learner model (topic_performance, learner_mastery EMA, conversation_counts)
 learner_state.json  ·  evaluation_results.json/.csv  ·  knowledge_tags.json
 ```
 
-Single-file app: `app.py`. Tabs (demo order): Learner Profile, PDF RAG,
+Code: the `learnlens` package (ingestion, retrieval, tutor, assessment, learner
+model, evaluation, UI) with `app.py` as a thin Streamlit entry point. Tabs (demo
+order, one module each in `learnlens/ui/tabs/`): Learner Profile, PDF RAG,
 Slide Understanding, Video Understanding, Image Understanding, Unified Tutor,
 Adaptive Assessment, Mastery Dashboard, Evaluation. A sidebar shows session
 status (knowledge units, tags, learner level, next difficulty).

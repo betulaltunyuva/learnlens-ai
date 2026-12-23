@@ -175,7 +175,9 @@ flowchart TB
 
 Images are answered directly with Gemini vision in the 🖼️ Image Understanding tab.
 
-Everything runs in one Streamlit app (`app.py`). Gemini is the only AI provider.
+The logic lives in the `learnlens` package; `app.py` is a thin Streamlit entry
+point (see [Repository structure](#repository-structure)). Gemini is the only AI
+provider.
 
 ## How source-grounded RAG works
 
@@ -486,7 +488,22 @@ The app opens at http://localhost:8501. Local files created while running
 
 ```
 LearnLens-AI/
-├── app.py                   # Streamlit application (all features)
+├── app.py                   # Streamlit entry point: page setup, wires the tabs together
+├── learnlens/               # Application package (no UI code outside learnlens/ui)
+│   ├── config.py            # Settings, model names, file locations
+│   ├── llm.py               # Gemini client, JSON / API-error helpers
+│   ├── ingestion.py         # PDF, PowerPoint and video → knowledge units
+│   ├── retrieval.py         # Embeddings, unified knowledge base, cosine retrieval
+│   ├── knowledge_tags.py    # Topic / subtopic / concept / prerequisite tags (cached)
+│   ├── tutor.py             # Grounded answers with citations
+│   ├── grounding.py         # Refusal detection, hidden-visual checks
+│   ├── assessment.py        # Adaptive, verified questions and grading
+│   ├── learner_model.py     # EMA mastery, canonical topics, conversation evidence
+│   ├── learner_state.py     # Persistence of learner_state.json
+│   ├── evaluation.py        # RAGAS, benchmark, reports
+│   ├── text_utils.py        # Small text / hashing / JSON helpers
+│   └── ui/                  # Streamlit UI: theme, components, sidebar
+│       └── tabs/            # One module per tab, each with render()
 ├── .streamlit/config.toml   # UI theme (colors, font)
 ├── requirements.txt         # Python dependencies
 ├── .env.example             # Template for GEMINI_API_KEY
