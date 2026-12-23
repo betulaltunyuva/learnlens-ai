@@ -6,7 +6,7 @@ this file only builds the page and wires the tabs together.
 
 import streamlit as st
 from learnlens.config import API_KEY
-from learnlens.learner_state import ensure_core_state, load_learner_state
+from learnlens.learner_state import ensure_core_state, load_learner_state, resolve_learner_id
 from learnlens.ui.theme import GLOBAL_CSS
 
 from learnlens.ui import sidebar
@@ -89,6 +89,7 @@ if not API_KEY:
 
 if "persistent_state_loaded" not in st.session_state:
 
+    resolve_learner_id()
     load_learner_state()
 
     st.session_state.persistent_state_loaded = True

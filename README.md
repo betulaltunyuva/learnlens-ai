@@ -117,7 +117,7 @@ knowledge base and builds a tutor around it:
 | Weak topics and misconceptions | Recommended focus + Likely Misconceptions from the student's own wrong answers |
 | Cold start | 3-question diagnostic (Easy → Medium → Hard) |
 | Personalization | Level, goal, explanation style and weak topics injected into the tutor |
-| Persistence | `learner_state.json` across sessions |
+| Persistence | `learner_state.json` across sessions; per-visitor files in multi-user mode |
 | Evaluation | RAGAS (4 metrics), batch benchmark, refusal accuracy, source match, repetition rate, **synthetic** multi-session profile simulation |
 
 A detailed requirement-by-requirement status is in
@@ -408,7 +408,9 @@ embedding wrapper so that dimensions always match.
   rejected instead of displayed with the figure.
 - Uploaded material lives in the browser session and must be re-uploaded after a
   refresh; learner progress persists in `learner_state.json`.
-- Single-user, local JSON storage; no authentication.
+- Local JSON storage and no authentication. By default there is one local
+  learner; with `LEARNLENS_MULTI_USER=1` every visitor gets an own learner id
+  in the URL, so anyone who has that link can open that progress.
 
 ## Tech stack
 
@@ -457,6 +459,18 @@ GEMINI_API_KEY=your_api_key_here
 ```
 
 `.env` is git-ignored. Never commit a real key.
+
+Optional, for a shared or hosted app:
+
+```
+LEARNLENS_MULTI_USER=1
+```
+
+By default LearnLens has one local learner (`learner_state.json`). In
+multi-user mode every visitor gets an own learner id, carried in the URL as
+`?learner=<id>`, and progress is stored in `data/learners/<id>.json`, so
+visitors never overwrite each other. Ids are validated before they are used as
+file names.
 
 ## Run
 

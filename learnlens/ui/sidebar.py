@@ -1,6 +1,7 @@
 """Sidebar: session status (no API calls)."""
 
 import streamlit as st
+from learnlens import config
 from learnlens.retrieval import build_unified_knowledge_base
 from learnlens.ui.components import eyebrow_label
 
@@ -103,6 +104,13 @@ def render():
             "Diagnostic not completed",
             icon=":material/pending:",
             color="gray"
+        )
+
+    if config.MULTI_USER:
+
+        st.caption(
+            "Your progress is saved under this page's link "
+            "(?learner=…). Bookmark it to continue later."
         )
 
     st.divider()

@@ -263,7 +263,7 @@ The real question repetition rate is shown next to it.
 | Weak topics + likely misconceptions | Dashboard recommended focus + Likely Misconceptions from wrong answers | ✅ Done |
 | Cold-start diagnostic | 3-question Easy→Medium→Hard diagnostic | ✅ Done |
 | Personalization (level, goal, style, weak topics) | Personalized tutor prompt using accuracy and EMA mastery | ✅ Done |
-| Persistence across sessions | `learner_state.json`, self-repairing on load | ✅ Done |
+| Persistence across sessions | `learner_state.json` (or one file per visitor in multi-user mode), self-repairing on load | ✅ Done |
 | RAGAS evaluation | Single question + quota-safe batch benchmark, JSON/CSV export | ✅ Done |
 | Simulated student profiles across multiple sessions | Synthetic 3-profile × 2-session benchmark | ✅ Done (synthetic) |
 
@@ -294,7 +294,9 @@ multi-user accounts.
   rejected rather than shown with the figure.
 - Uploaded material lives in the Streamlit session; it must be re-uploaded after
   a browser refresh (learner progress persists).
-- Single-user local JSON storage; no authentication.
+- Local JSON storage, no authentication. One local learner by default;
+  `LEARNLENS_MULTI_USER=1` stores each visitor's progress separately under a
+  learner id carried in the URL.
 
 ## How to run
 

@@ -1,8 +1,18 @@
-"""Persistent learner state (learner_state.json)."""
+"""Persistent learner state, one JSON file per learner.
+
+Single-user mode (default) keeps the original learner_state.json.
+Multi-user mode (LEARNLENS_MULTI_USER=1) gives every visitor an own
+learner id, carried in the URL as ?learner=<id>, and stores progress in
+data/learners/<id>.json, so visitors never overwrite each other.
+"""
 
 import json
 import os
+import re
+import uuid
+
 import streamlit as st
+from learnlens import config
 from learnlens.config import APP_DIR
 
 
@@ -14,6 +24,65 @@ LEARNER_STATE_FILE = os.path.join(
     APP_DIR,
     "learner_state.json"
 )
+
+LOCAL_LEARNER_ID = "local"
+
+# Ids become file names: only safe characters, no path separators.
+LEARNER_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{8,64}")
+
+
+def is_valid_learner_id(learner_id):
+
+    return bool(
+        isinstance(learner_id, str)
+        and LEARNER_ID_PATTERN.fullmatch(learner_id)
+    )
+
+
+def resolve_learner_id():
+    """
+    Picks this session's learner id once and stores it in
+    st.session_state.learner_id. In multi-user mode a valid
+    ?learner= query parameter is reused, otherwise a new random
+    id is created and written to the URL so the visitor can
+    bookmark it and continue later.
+    """
+
+    if not config.MULTI_USER:
+        st.session_state.learner_id = LOCAL_LEARNER_ID
+        return LOCAL_LEARNER_ID
+
+    requested = st.query_params.get("learner")
+
+    if is_valid_learner_id(requested):
+        learner_id = requested
+    else:
+        learner_id = uuid.uuid4().hex
+        st.query_params["learner"] = learner_id
+
+    st.session_state.learner_id = learner_id
+
+    return learner_id
+
+
+def learner_state_path(learner_id=None):
+
+    if learner_id is None:
+        learner_id = st.session_state.get(
+            "learner_id",
+            LOCAL_LEARNER_ID
+        )
+
+    if learner_id == LOCAL_LEARNER_ID:
+        return LEARNER_STATE_FILE
+
+    if not is_valid_learner_id(learner_id):
+        raise ValueError("Invalid learner id.")
+
+    return os.path.join(
+        config.LEARNER_DATA_DIR,
+        learner_id + ".json"
+    )
 
 
 def save_learner_state():
@@ -68,14 +137,21 @@ def save_learner_state():
         )
     }
 
+    state_file = learner_state_path()
+
     temporary_file = (
-        LEARNER_STATE_FILE
+        state_file
         + ".tmp"
     )
 
     # A locked file (e.g. OneDrive sync) must never break
     # a quiz submit or tutor answer: warn and continue.
     try:
+
+        os.makedirs(
+            os.path.dirname(state_file),
+            exist_ok=True
+        )
 
         with open(
             temporary_file,
@@ -92,7 +168,7 @@ def save_learner_state():
 
         os.replace(
             temporary_file,
-            LEARNER_STATE_FILE
+            state_file
         )
 
         return True
@@ -100,8 +176,8 @@ def save_learner_state():
     except Exception as e:
 
         st.warning(
-            "Learner progress could not be saved to "
-            f"learner_state.json ({type(e).__name__}). "
+            "Learner progress could not be saved "
+            f"({type(e).__name__}). "
             "It is kept for this session."
         )
 
@@ -110,15 +186,17 @@ def save_learner_state():
 
 def load_learner_state():
 
+    state_file = learner_state_path()
+
     if not os.path.exists(
-        LEARNER_STATE_FILE
+        state_file
     ):
         return
 
     try:
 
         with open(
-            LEARNER_STATE_FILE,
+            state_file,
             "r",
             encoding="utf-8"
         ) as file:

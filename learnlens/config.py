@@ -17,12 +17,17 @@ CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
 TOP_K = 4
 
-
-# ---------------------------------------------------
-# LEARNER MASTERY MODEL (EMA)
-# ---------------------------------------------------
-
 # Project root (one level above this package).
 APP_DIR = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
+
+# Off (default): one local learner whose progress lives in
+# learner_state.json. On (for a shared or hosted app): every
+# visitor gets an own learner id, carried in the URL
+# (?learner=...), with progress in data/learners/<id>.json.
+MULTI_USER = os.getenv(
+    "LEARNLENS_MULTI_USER", ""
+).strip().lower() in ("1", "true", "yes", "on")
+
+LEARNER_DATA_DIR = os.path.join(APP_DIR, "data", "learners")
