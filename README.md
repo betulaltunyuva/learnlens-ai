@@ -80,8 +80,14 @@ knowledge base and builds a tutor around it:
   cannot see).
 - **Transparent learner model.** A simple exponential moving average per topic,
   documented constants, no black box.
-- **Quota-aware.** Embeddings and knowledge tags are cached, tagging is batched
-  and need-based, and the benchmark stops cleanly on API quota errors.
+- **Quota-aware.** Embeddings are cached on disk by model + text (re-uploading
+  the same material in a new session costs no embedding calls), knowledge tags
+  are cached, tagging is batched and need-based, and the benchmark stops cleanly
+  on API quota errors.
+- **Validated video timestamps.** Segment times written by the model are parsed
+  and checked against the video duration from the Gemini Files API: unreadable
+  or reversed segments are dropped, ends past the video are clamped. A replaced
+  or removed video is deleted from Gemini right away.
 - **Resilient model calls.** Every Gemini call goes through one wrapper
   (`learnlens/llm.py`) with a request timeout, exponential-backoff retries for
   transient failures (5xx, timeouts, dropped connections), no retries on quota
@@ -411,7 +417,8 @@ embedding wrapper so that dimensions always match.
 - Assessment questions are text-only: questions that would need a figure are
   rejected instead of displayed with the figure.
 - Uploaded material lives in the browser session and must be re-uploaded after a
-  refresh; learner progress persists in `learner_state.json`.
+  refresh (embeddings come from the disk cache then); learner progress persists
+  in `learner_state.json`.
 - Local JSON storage and no authentication. By default there is one local
   learner; with `LEARNLENS_MULTI_USER=1` every visitor gets an own learner id
   in the URL, so anyone who has that link can open that progress.

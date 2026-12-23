@@ -1,7 +1,7 @@
 """Video Understanding tab."""
 
 import streamlit as st
-from learnlens.ingestion import create_video_knowledge_chunks, upload_video_to_gemini
+from learnlens.ingestion import create_video_knowledge_chunks, release_video_file, upload_video_to_gemini
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import create_embeddings
 from learnlens.tutor import answer_video_question
@@ -252,3 +252,6 @@ def render():
             "video_kb_failure"
         ):
             st.session_state.pop(stale_key, None)
+
+        # ...and delete the uploaded copy from Gemini.
+        release_video_file()

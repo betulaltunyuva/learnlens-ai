@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import logging
 import os
+import re
 import pymupdf as fitz
 import streamlit as st
 import tempfile
@@ -14,6 +16,8 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from learnlens.config import CHUNK_OVERLAP, CHUNK_SIZE, GENERATION_MODEL
 from learnlens.llm import clean_json_response, client, generate_content
 from learnlens.text_utils import split_text
+
+logger = logging.getLogger(__name__)
 
 
 PDF_MAX_IMAGES_PER_PAGE = 2
@@ -250,6 +254,126 @@ def extract_pdf_chunks(files):
 # VIDEO FUNCTIONS
 # ---------------------------------------------------
 
+def parse_timestamp(value):
+    """'mm:ss' or 'hh:mm:ss' (seconds may have decimals) -> seconds."""
+
+    parts = str(value or "").strip().split(":")
+
+    if not 2 <= len(parts) <= 3:
+        return None
+
+    try:
+        numbers = [float(part) for part in parts]
+    except ValueError:
+        return None
+
+    if any(number < 0 for number in numbers) or numbers[-1] >= 60:
+        return None
+
+    seconds = 0.0
+
+    for number in numbers:
+        seconds = seconds * 60 + number
+
+    return seconds
+
+
+def format_timestamp(seconds):
+
+    seconds = int(round(seconds))
+
+    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+
+
+def video_duration_seconds(video_file):
+    """Duration reported by the Gemini Files API ('108s'), if any."""
+
+    metadata = getattr(video_file, "video_metadata", None) or {}
+    match = re.fullmatch(
+        r"\s*([\d.]+)\s*s\s*",
+        str(metadata.get("videoDuration", ""))
+    )
+
+    return float(match.group(1)) if match else None
+
+
+def validate_video_segments(chunks, duration_seconds=None):
+    """
+    Model-written timestamps are checked before they become citations:
+    segments with unreadable times, end <= start, or a start after the
+    end of the video are dropped; an end past the video is clamped.
+    Kept segments are sorted and written as mm:ss.
+    """
+
+    tolerance = 1.0
+    valid = []
+
+    for chunk in chunks:
+
+        start = parse_timestamp(chunk.get("start"))
+        end = parse_timestamp(chunk.get("end"))
+
+        if start is None or end is None or end <= start:
+            continue
+
+        if duration_seconds is not None:
+
+            if start >= duration_seconds:
+                continue
+
+            if end > duration_seconds + tolerance:
+                end = duration_seconds
+
+        valid.append({
+            **chunk,
+            "start": format_timestamp(start),
+            "end": format_timestamp(end),
+            "_start_seconds": start
+        })
+
+    if len(valid) < len(chunks):
+        logger.warning(
+            "Dropped %d of %d video segments with invalid timestamps",
+            len(chunks) - len(valid),
+            len(chunks)
+        )
+
+    valid.sort(key=lambda chunk: chunk["_start_seconds"])
+
+    for chunk in valid:
+        del chunk["_start_seconds"]
+
+    return valid
+
+
+def delete_gemini_file(name):
+    """Best-effort removal of an uploaded file (they also expire after 48 h)."""
+
+    if not name or client is None:
+        return
+
+    try:
+        client.files.delete(name=name)
+        logger.info("Deleted Gemini file %s", name)
+
+    except Exception as error:
+        logger.warning(
+            "Could not delete Gemini file %s: %s",
+            name,
+            type(error).__name__
+        )
+
+
+def release_video_file():
+    """Forget this session's uploaded video and delete it from Gemini."""
+
+    file_ref = st.session_state.pop("video_file_ref", None)
+    st.session_state.pop("video_signature", None)
+
+    if file_ref:
+        delete_gemini_file(file_ref.get("name"))
+
+
 def upload_video_to_gemini(uploaded_video):
     """
     Uploads a video to Gemini Files API.
@@ -267,6 +391,9 @@ def upload_video_to_gemini(uploaded_video):
         and "video_file_ref" in st.session_state
     ):
         return st.session_state.video_file_ref
+
+    # A different video replaces the old upload.
+    release_video_file()
 
     suffix = os.path.splitext(
         uploaded_video.name
@@ -325,7 +452,8 @@ def upload_video_to_gemini(uploaded_video):
         file_ref = {
             "name": video_file.name,
             "uri": video_file.uri,
-            "mime_type": video_file.mime_type
+            "mime_type": video_file.mime_type,
+            "duration_seconds": video_duration_seconds(video_file)
         }
 
         st.session_state.video_signature = signature
@@ -440,7 +568,10 @@ Return exactly this structure:
             )
         })
 
-    return chunks
+    return validate_video_segments(
+        chunks,
+        video_ref.get("duration_seconds")
+    )
 
 
 # ---------------------------------------------------

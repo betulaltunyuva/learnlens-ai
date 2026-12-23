@@ -47,7 +47,7 @@ status (knowledge units, tags, learner level, next difficulty).
 |---|---|---|
 | PDF | Page text split into chunks; up to 2 embedded figures per page (PyMuPDF `get_images` / `extract_image`, tiny images skipped, unsupported formats converted to PNG). Figure-only pages are kept as retrievable units. | `[file.pdf, Page N]` |
 | Slides | Text frames, tables, embedded pictures per slide | `[file.pptx, Slide N]` |
-| Video | Gemini segments the video into timestamped topic segments (JSON mode; empty segments dropped; processing wait capped at 10 min) | `[video.mp4, mm:ss - mm:ss]` |
+| Video | Gemini segments the video into timestamped topic segments (JSON mode; empty segments dropped; timestamps validated against the video duration; processing wait capped at 10 min; the upload is deleted when the video is replaced or removed) | `[video.mp4, mm:ss - mm:ss]` |
 | Image | Direct Gemini visual Q&A (Image tab) | — |
 
 When a retrieved PDF page or slide has images, up to 2 images per page/slide are

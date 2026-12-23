@@ -1,27 +1,92 @@
 """Embeddings, the unified knowledge base and retrieval."""
 
+import hashlib
+import logging
+import os
+
 import numpy as np
 import streamlit as st
 from google.genai import types
+from learnlens import config
 from learnlens.config import EMBEDDING_DIMENSION, EMBEDDING_MODEL
 from learnlens.knowledge_tags import apply_knowledge_tags
 from learnlens.llm import embed_content
 
+logger = logging.getLogger(__name__)
+
+EMBEDDING_BATCH_SIZE = 40
+
+
+# ---------------------------------------------------
+# EMBEDDING CACHE (disk, keyed by model + dimension + text)
+# ---------------------------------------------------
+
+def embedding_cache_dir():
+
+    return os.path.join(config.APP_DIR, "data", "embedding_cache")
+
+
+def embedding_cache_key(text):
+
+    return hashlib.sha256(
+        f"{EMBEDDING_MODEL}|{EMBEDDING_DIMENSION}|{text}".encode("utf-8")
+    ).hexdigest()
+
+
+def _embedding_cache_path(key):
+
+    return os.path.join(embedding_cache_dir(), key[:2], key + ".npy")
+
+
+def load_cached_embedding(key):
+
+    try:
+        vector = np.load(_embedding_cache_path(key))
+    except (OSError, ValueError):
+        return None
+
+    if vector.shape != (EMBEDDING_DIMENSION,):
+        return None
+
+    return vector.astype(np.float32)
+
+
+def save_cached_embedding(key, vector):
+    """Atomic write; a failing cache never breaks an upload."""
+
+    path = _embedding_cache_path(key)
+
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        temporary = path + ".tmp.npy"
+        np.save(temporary, np.asarray(vector, dtype=np.float32))
+        os.replace(temporary, path)
+
+    except OSError as error:
+        logger.warning("Embedding cache write failed: %s", error)
+
 
 def create_embeddings(chunks):
-    vectors = []
-    batch_size = 40
+    """
+    Embeds every chunk's text. Texts embedded before (same model and
+    dimension) come from the disk cache, so re-uploading material in a
+    new session costs no API calls.
+    """
 
-    for start in range(0, len(chunks), batch_size):
-        batch = chunks[start:start + batch_size]
+    keys = [embedding_cache_key(chunk["text"]) for chunk in chunks]
+    vectors = [load_cached_embedding(key) for key in keys]
+    missing = [index for index, vector in enumerate(vectors) if vector is None]
+
+    for start in range(0, len(missing), EMBEDDING_BATCH_SIZE):
+        batch = missing[start:start + EMBEDDING_BATCH_SIZE]
 
         contents = [
             types.Content(
                 parts=[
-                    types.Part.from_text(text=chunk["text"])
+                    types.Part.from_text(text=chunks[index]["text"])
                 ]
             )
-            for chunk in batch
+            for index in batch
         ]
 
         result = embed_content(
@@ -32,8 +97,16 @@ def create_embeddings(chunks):
             )
         )
 
-        for embedding in result.embeddings:
-            vectors.append(embedding.values)
+        for index, embedding in zip(batch, result.embeddings):
+            vectors[index] = np.array(embedding.values, dtype=np.float32)
+            save_cached_embedding(keys[index], vectors[index])
+
+    if chunks:
+        logger.info(
+            "Embeddings: %d from cache, %d new",
+            len(chunks) - len(missing),
+            len(missing)
+        )
 
     return np.array(vectors, dtype=np.float32)
 
