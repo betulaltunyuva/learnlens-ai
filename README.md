@@ -531,6 +531,7 @@ LearnLens-AI/
 │   ├── retrieval.py         # Embeddings, unified knowledge base, cosine retrieval
 │   ├── knowledge_tags.py    # Topic / subtopic / concept / prerequisite tags (cached)
 │   ├── tutor.py             # Grounded answers with citations
+│   ├── prompts.py           # Shared grounding / citation / language / safety rules
 │   ├── grounding.py         # Refusal detection, hidden-visual checks
 │   ├── assessment.py        # Adaptive, verified questions and grading
 │   ├── learner_model.py     # EMA mastery, canonical topics, conversation evidence

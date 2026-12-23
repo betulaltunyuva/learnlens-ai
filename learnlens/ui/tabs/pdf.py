@@ -1,11 +1,11 @@
 """PDF RAG tab."""
 
 import streamlit as st
-from learnlens.config import GENERATION_MODEL, TOP_K
-from learnlens.ingestion import collect_source_image_parts, extract_pdf_chunks
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, describe_api_error, generate_content, wrap_untrusted
-from learnlens.retrieval import create_embeddings, retrieve_chunks
+from learnlens.ingestion import extract_pdf_chunks
+from learnlens.llm import describe_api_error
+from learnlens.retrieval import create_embeddings
 from learnlens.text_utils import create_file_signature
+from learnlens.tutor import answer_pdf_question
 from learnlens.ui.components import eyebrow_label, section_header, status_badges
 
 
@@ -162,88 +162,18 @@ def render():
 
                 else:
                     try:
-                        with st.spinner("Searching learning materials…"):
-                            retrieved_chunks = retrieve_chunks(
+                        with st.spinner("Searching and generating a grounded answer…"):
+                            answer_text, retrieved_chunks = answer_pdf_question(
                                 question,
                                 chunks,
-                                embeddings,
-                                TOP_K
-                            )
-
-                        context_parts = []
-
-                        for number, chunk in enumerate(retrieved_chunks, start=1):
-                            context_parts.append(
-                                f"""
-SOURCE {number}
-
-File: {chunk['file']}
-Page: {chunk['page']}
-
-{chunk['text']}
-"""
-                            )
-
-                        context = "\n".join(context_parts)
-
-                        prompt = f"""
-You are LearnLens AI, a personalized learning assistant.
-
-The student asked a question about uploaded learning
-materials.
-
-You have been given only the most relevant sections
-retrieved by a semantic search system.
-
-IMPORTANT RULES:
-
-1. Answer ONLY using the retrieved sources below.
-2. Do not add outside information.
-3. If the answer cannot be determined from these sources,
-   clearly say that the information was not found in the
-   uploaded learning material.
-4. Explain the answer clearly as a tutor.
-5. Answer in the same language as the student's question.
-6. Cite the source at the relevant part of the answer using:
-
-   [File name, Page X]
-
-7. Do not invent page numbers or sources.
-
-{UNTRUSTED_CONTENT_RULE}
-
-RETRIEVED SOURCES:
-
-{wrap_untrusted("material", context)}
-
-STUDENT QUESTION:
-
-{question}
-"""
-
-                        # Figures from the retrieved pages
-                        # (max 2 per page, each page once).
-                        pdf_contents = [prompt]
-
-                        pdf_contents.extend(
-                            collect_source_image_parts(
-                                retrieved_chunks,
-                                source_types=("pdf",),
-                                max_per_source=2
-                            )
-                        )
-
-                        with st.spinner("Generating grounded answer…"):
-                            response = generate_content(
-                                model=GENERATION_MODEL,
-                                contents=pdf_contents
+                                embeddings
                             )
 
                         with st.container(key="card_pdf_answer"):
 
                             eyebrow_label("Answer")
 
-                            st.write(response.text)
+                            st.write(answer_text)
 
                         eyebrow_label("Sources used")
 

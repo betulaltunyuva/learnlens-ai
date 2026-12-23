@@ -2,9 +2,18 @@
 
 import streamlit as st
 from google.genai import types
-from learnlens.config import GENERATION_MODEL
+from learnlens.config import GENERATION_MODEL, TOP_K
 from learnlens.ingestion import collect_source_image_parts
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, generate_content, wrap_untrusted
+from learnlens.llm import generate_content
+from learnlens.prompts import (
+    LANGUAGE_RULE,
+    REFUSAL_RULE,
+    TUTOR_PERSONA,
+    format_sources,
+    grounded_prompt,
+    grounding_rules,
+    numbered,
+)
 from learnlens.retrieval import retrieve_chunks
 
 
@@ -21,18 +30,23 @@ def answer_image_question(uploaded_image, question):
         mime_type=mime_type
     )
 
-    prompt = f"""
-You are LearnLens AI, a multimodal personalized learning assistant.
+    rules = numbered([
+        "Answer based on the visual content of the uploaded image.",
+        "If the answer is uncertain, clearly say so.",
+        "Explain clearly and educationally.",
+        LANGUAGE_RULE,
+    ])
 
-The user uploaded an image and asked a question.
+    prompt = f"""{TUTOR_PERSONA}
 
-Rules:
-1. Answer based on the visual content of the uploaded image.
-2. If the answer is uncertain, clearly say so.
-3. Explain clearly and educationally.
-4. Answer in the same language as the user's question.
+The student uploaded an image and asked a question about it.
 
-USER QUESTION:
+RULES:
+
+{rules}
+
+STUDENT QUESTION:
+
 {question}
 """
 
@@ -51,22 +65,22 @@ def answer_video_question(video_ref, question):
         mime_type=video_ref["mime_type"]
     )
 
-    prompt = f"""
-You are LearnLens AI, a personalized multimodal
-learning assistant.
+    rules = numbered([
+        "Base your answer only on the video. Never add outside "
+        "information.",
+        REFUSAL_RULE.replace("the material", "the video"),
+        LANGUAGE_RULE,
+        "Explain the answer clearly like a tutor.",
+        "Include the relevant timestamps as [mm:ss - mm:ss].",
+    ])
 
-Analyze the uploaded educational video and answer
-the student's question.
+    prompt = f"""{TUTOR_PERSONA}
+
+Analyze the uploaded educational video and answer the student's question.
 
 RULES:
 
-1. Base your answer on the video.
-2. Do not invent information.
-3. If possible, include relevant timestamps.
-4. Explain the answer clearly like a tutor.
-5. Answer in the same language as the student's question.
-6. If the requested information is not present in the video,
-   clearly say so.
+{rules}
 
 STUDENT QUESTION:
 
@@ -84,6 +98,51 @@ STUDENT QUESTION:
     return response.text
 
 
+def answer_pdf_question(question, pdf_chunks, pdf_embeddings):
+    """Grounded answer from the uploaded PDFs; returns (text, chunks)."""
+
+    retrieved_chunks = retrieve_chunks(
+        question,
+        pdf_chunks,
+        pdf_embeddings,
+        TOP_K
+    )
+
+    context = format_sources(
+        retrieved_chunks,
+        lambda chunk: f"File: {chunk['file']}\nPage: {chunk['page']}"
+    )
+
+    prompt = grounded_prompt(
+        task=(
+            "Answer the student's question using ONLY the sections of "
+            "the uploaded PDFs that a semantic search retrieved "
+            "(text and attached page figures)."
+        ),
+        rules=grounding_rules("pdf"),
+        material=context,
+        question=question
+    )
+
+    # Figures from the retrieved pages (max 2 per page, each page once).
+    contents = [prompt]
+
+    contents.extend(
+        collect_source_image_parts(
+            retrieved_chunks,
+            source_types=("pdf",),
+            max_per_source=2
+        )
+    )
+
+    response = generate_content(
+        model=GENERATION_MODEL,
+        contents=contents
+    )
+
+    return response.text, retrieved_chunks
+
+
 def answer_slide_question(
     question,
     slide_chunks,
@@ -97,55 +156,20 @@ def answer_slide_question(
         min(3, len(slide_chunks))
     )
 
-    context_parts = []
-
-    for number, slide in enumerate(
+    context = format_sources(
         retrieved_slides,
-        start=1
-    ):
+        lambda slide: f"File: {slide['file']}\nSlide: {slide['slide']}"
+    )
 
-        context_parts.append(
-            f"""
-SOURCE {number}
-
-File: {slide['file']}
-Slide: {slide['slide']}
-
-{slide['text']}
-"""
-        )
-
-    context = "\n".join(context_parts)
-
-    prompt = f"""
-You are LearnLens AI, a multimodal personalized
-learning assistant.
-
-Answer the student's question using ONLY the
-retrieved PowerPoint slides.
-
-RULES:
-
-1. Use only the provided slide content and images.
-2. Do not invent information.
-3. Answer in the same language as the student's question.
-4. Explain clearly like a tutor.
-5. Cite relevant slides using:
-
-   [File name, Slide X]
-
-6. If the information cannot be found, say so.
-
-{UNTRUSTED_CONTENT_RULE}
-
-RETRIEVED SLIDES:
-
-{wrap_untrusted("material", context)}
-
-STUDENT QUESTION:
-
-{question}
-"""
+    prompt = grounded_prompt(
+        task=(
+            "Answer the student's question using ONLY the retrieved "
+            "PowerPoint slides (text and attached slide images)."
+        ),
+        rules=grounding_rules("slides"),
+        material=context,
+        question=question
+    )
 
     contents = [prompt]
 
@@ -332,113 +356,58 @@ def answer_unified_question(
     # BUILD SOURCE CONTEXT
     # -------------------------------------------
 
-    context_parts = []
-
-    for number, source in enumerate(
+    context = format_sources(
         retrieved_sources,
-        start=1
-    ):
-
-        source_type = source[
-            "source_type"
-        ]
-
-        context_parts.append(
-            f"""
-SOURCE {number}
-
-Type: {source_type}
-Citation: {source["citation"]}
-
-Content:
-{source["text"]}
-"""
+        lambda source: (
+            f"Type: {source['source_type']}\n"
+            f"Citation: {source['citation']}"
         )
-
-    context = "\n".join(
-        context_parts
     )
 
     # -------------------------------------------
     # PERSONALIZED TUTOR PROMPT
     # -------------------------------------------
 
-    prompt = f"""
-You are LearnLens AI, a personalized multimodal
-learning tutor.
-
-The student has uploaded learning materials such as
-PDFs, lecture slides and videos.
-
-A retrieval system selected the most relevant content
-from the unified knowledge base.
-
+    learner_block = f"""
 LEARNER PROFILE:
 
-Current level:
-{learner_level}
-
-Learning goal:
-{learning_goal if learning_goal else "No specific goal provided"}
-
-Preferred explanation style:
-{explanation_style}
-
-Topics currently needing more practice:
-{weak_topics_text}
+Current level: {learner_level}
+Learning goal: {learning_goal if learning_goal else "No specific goal provided"}
+Preferred explanation style: {explanation_style}
+Topics currently needing more practice: {weak_topics_text}
 
 PERSONALIZATION INSTRUCTIONS:
 
-1. Adapt the complexity of the explanation to the
-   student's current level.
-
-2. Follow this level instruction:
-   {level_instruction}
-
-3. Follow this explanation-style instruction:
-   {style_instruction}
-
-4. When relevant to the student's question, connect the
-   explanation to the student's learning goal.
-
-5. If the question relates to a weak topic, give slightly
-   more explanatory support.
-
-6. Personalization must NEVER cause you to add facts that
-   are not supported by the retrieved learning material.
-
-STRICT GROUNDING RULES:
-
-1. Answer ONLY using the retrieved material.
-2. Never invent course information.
-3. If the material does not contain enough information,
-   clearly say:
-   "Bu bilgi yüklenen ders materyallerinde bulunamadı."
-4. Write the whole answer in the language of the STUDENT
-   QUESTION below (an English question gets an English
-   answer), even if the retrieved material or the learning
-   goal is in another language. Only the refusal sentence
-   in rule 3 is always written exactly as given.
-5. Explain concepts clearly like a tutor.
-6. Every important claim must contain its source citation.
-7. Preserve the exact citation supplied below.
-8. PDF sources must cite page numbers.
-9. Slides must cite slide numbers.
-10. Videos must cite timestamps.
-11. If several sources support the answer, combine them.
-
-{UNTRUSTED_CONTENT_RULE}
-
-RETRIEVED MATERIAL:
-
-{wrap_untrusted("material", context)}
-
-STUDENT QUESTION:
-
-{question}
-
-Answer in the language of the student question above.
+{numbered([
+    "Adapt the complexity of the explanation to the student's current level.",
+    f"Follow this level instruction: {level_instruction}",
+    f"Follow this explanation-style instruction: {style_instruction}",
+    "When relevant to the student's question, connect the explanation "
+    "to the student's learning goal.",
+    "If the question relates to a weak topic, give slightly more "
+    "explanatory support.",
+    "Personalization must NEVER cause you to add facts that are not "
+    "supported by the retrieved learning material.",
+])}
 """
+
+    prompt = grounded_prompt(
+        task=(
+            "The student has uploaded learning materials such as PDFs, "
+            "lecture slides and videos. A retrieval system selected the "
+            "most relevant content from the unified knowledge base."
+        ),
+        preamble=learner_block,
+        rules=grounding_rules(
+            "unified",
+            extra_rules=(
+                "If several sources support the answer, combine them "
+                "and cite each.",
+            )
+        ),
+        material=context,
+        question=question
+    )
 
     contents = [
         prompt
