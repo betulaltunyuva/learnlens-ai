@@ -17,6 +17,7 @@
   <img alt="Google Gemini" src="https://img.shields.io/badge/Google%20Gemini-API-8E75B2?logo=googlegemini&logoColor=white">
   <img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-0.4.3-0F172A">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-22C55E">
+  <a href="https://github.com/betulaltunyuva/learnlens-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/betulaltunyuva/learnlens-ai/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -467,6 +468,22 @@ The app opens at http://localhost:8501. Local files created while running
 (all git-ignored): `learner_state.json`, `knowledge_tags.json`,
 `evaluation_results.json`, `evaluation_results.csv`.
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+The suite runs offline (Gemini calls are replaced by a fake client) and covers
+the deterministic rules — refusal detection, hidden-visual filter, duplicate
+questions and repetition rate, EMA mastery and the synthetic benchmark values,
+citation matching (`Slide 7` ≠ `Slide 70`), test-set validation, retrieval
+ranking, quota-error detection, grader output parsing — plus a smoke test that
+renders the whole Streamlit app with `streamlit.testing`. GitHub Actions runs
+lint and tests on every push.
+
 ## Demo flow
 
 1. **🧭 Learner Profile** — choose a level, enter a goal, pick a style, *Save*.
@@ -514,6 +531,10 @@ LearnLens-AI/
 ├── assets/
 │   ├── banner.svg           # README banner
 │   └── screenshots/         # README screenshots
+├── tests/                   # pytest suite (offline) incl. a Streamlit smoke test
+├── .github/workflows/ci.yml # Lint + tests on every push
+├── pyproject.toml           # Ruff and pytest configuration
+├── requirements-dev.txt     # pytest, ruff
 ├── LICENSE                  # MIT
 ├── README.md
 ├── SUBMISSION.md            # Devpost-ready project summary
