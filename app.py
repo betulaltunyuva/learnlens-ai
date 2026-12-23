@@ -4,22 +4,34 @@ Run with `streamlit run app.py`. All logic lives in the learnlens package;
 this file only builds the page and wires the tabs together.
 """
 
+import logging
+import os
+
 import streamlit as st
+
 from learnlens.config import API_KEY
 from learnlens.learner_state import ensure_core_state, load_learner_state, resolve_learner_id
-from learnlens.ui.theme import GLOBAL_CSS
-
 from learnlens.ui import sidebar
-from learnlens.ui.tabs import learner_profile as learner_profile_tab
-from learnlens.ui.tabs import pdf as pdf_tab
-from learnlens.ui.tabs import slides as slides_tab
-from learnlens.ui.tabs import video as video_tab
-from learnlens.ui.tabs import image as image_tab
-from learnlens.ui.tabs import tutor as tutor_tab
 from learnlens.ui.tabs import assessment as assessment_tab
 from learnlens.ui.tabs import dashboard as dashboard_tab
 from learnlens.ui.tabs import evaluation as evaluation_tab
+from learnlens.ui.tabs import image as image_tab
+from learnlens.ui.tabs import learner_profile as learner_profile_tab
+from learnlens.ui.tabs import pdf as pdf_tab
+from learnlens.ui.tabs import slides as slides_tab
+from learnlens.ui.tabs import tutor as tutor_tab
+from learnlens.ui.tabs import video as video_tab
+from learnlens.ui.theme import GLOBAL_CSS
 
+# Model calls, retries and failures are logged by learnlens.llm.
+_learnlens_logger = logging.getLogger("learnlens")
+if not _learnlens_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(
+        logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    )
+    _learnlens_logger.addHandler(_handler)
+    _learnlens_logger.setLevel(os.getenv("LEARNLENS_LOG_LEVEL", "INFO").upper())
 
 # ---------------------------------------------------
 # STREAMLIT

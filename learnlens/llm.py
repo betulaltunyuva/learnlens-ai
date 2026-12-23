@@ -1,45 +1,46 @@
-"""Gemini client and helpers for model responses and API errors."""
+"""Gemini client and the single place where model calls are made.
 
+Every generate/embed call goes through call_with_retries(): it applies a
+request timeout, retries transient failures (server errors, timeouts,
+dropped connections) with exponential backoff, never retries quota errors
+(the app stops cleanly on those), and logs each call.
+"""
+
+import logging
+import random
 import re
+import time
+
+import httpx
 from google import genai
+from google.genai import types
+
 from learnlens.config import API_KEY
 
+logger = logging.getLogger(__name__)
 
-client = genai.Client(api_key=API_KEY)
+REQUEST_TIMEOUT_SECONDS = 180
+MAX_ATTEMPTS = 3
+RETRY_BASE_DELAY_SECONDS = 1.5
+TRANSIENT_STATUS_CODES = {408, 500, 502, 503, 504}
+
+# Created only when a key is configured; app.py stops with a clear
+# message when GEMINI_API_KEY is missing.
+client = (
+    genai.Client(
+        api_key=API_KEY,
+        http_options=types.HttpOptions(
+            timeout=REQUEST_TIMEOUT_SECONDS * 1000
+        )
+    )
+    if API_KEY
+    else None
+)
+
 
 # ---------------------------------------------------
-# ADAPTIVE QUIZ FUNCTIONS
+# ERRORS
 # ---------------------------------------------------
-
-def clean_json_response(text):
-    text = text.strip()
-
-    if text.startswith("```json"):
-        text = text[7:]
-
-    if text.startswith("```"):
-        text = text[3:]
-
-    if text.endswith("```"):
-        text = text[:-3]
-
-    return text.strip()
-
-
-def describe_api_error(error):
-    """
-    Short, user-facing error text (no long API payloads).
-    """
-
-    if is_quota_error(error):
-        return QUOTA_ERROR_MESSAGE
-
-    message = " ".join(str(error).split())
-
-    if len(message) > 300:
-        message = message[:300] + "…"
-
-    return message or type(error).__name__
 
 QUOTA_ERROR_MESSAGE = (
     "Gemini API quota reached. Wait for quota reset and retry."
@@ -80,9 +81,139 @@ def is_quota_error(error):
     return False
 
 
-# Created only when a key is configured; app.py stops with a clear
-# message when GEMINI_API_KEY is missing.
-client = genai.Client(api_key=API_KEY) if API_KEY else None
+def is_transient_error(error):
+    """
+    True for failures worth retrying: 5xx / 408 responses, timeouts
+    and dropped connections. Quota and other 4xx errors are final.
+    """
+
+    if is_quota_error(error):
+        return False
+
+    if isinstance(error, (TimeoutError, ConnectionError, httpx.TransportError)):
+        return True
+
+    code = getattr(error, "code", None) or getattr(error, "status_code", None)
+
+    return code in TRANSIENT_STATUS_CODES
+
+
+def describe_api_error(error):
+    """
+    Short, user-facing error text (no long API payloads).
+    """
+
+    if is_quota_error(error):
+        return QUOTA_ERROR_MESSAGE
+
+    message = " ".join(str(error).split())
+
+    if len(message) > 300:
+        message = message[:300] + "…"
+
+    return message or type(error).__name__
+
+
+# ---------------------------------------------------
+# MODEL CALLS
+# ---------------------------------------------------
+
+def call_with_retries(operation, request, max_attempts=MAX_ATTEMPTS):
+    """
+    Runs request() and retries transient errors with exponential
+    backoff (1.5 s, 3 s, ... plus jitter). Other errors are raised
+    at once; every attempt is logged.
+    """
+
+    if client is None:
+        raise RuntimeError(
+            "Gemini API key is not configured (GEMINI_API_KEY)."
+        )
+
+    for attempt in range(1, max_attempts + 1):
+
+        started = time.monotonic()
+
+        try:
+            result = request()
+
+        except Exception as error:
+
+            elapsed = time.monotonic() - started
+
+            if attempt < max_attempts and is_transient_error(error):
+
+                delay = (
+                    RETRY_BASE_DELAY_SECONDS * 2 ** (attempt - 1)
+                    + random.uniform(0, 0.5)
+                )
+
+                logger.warning(
+                    "%s failed after %.1fs (attempt %d/%d, %s); "
+                    "retrying in %.1fs",
+                    operation, elapsed, attempt, max_attempts,
+                    type(error).__name__, delay
+                )
+
+                time.sleep(delay)
+                continue
+
+            logger.error(
+                "%s failed after %.1fs (attempt %d/%d): %s",
+                operation, elapsed, attempt, max_attempts,
+                describe_api_error(error)
+            )
+            raise
+
+        logger.info(
+            "%s ok in %.1fs (attempt %d)",
+            operation, time.monotonic() - started, attempt
+        )
+
+        return result
+
+
+def generate_content(*, model, contents, config=None):
+
+    return call_with_retries(
+        f"generate_content[{model}]",
+        lambda: client.models.generate_content(
+            model=model,
+            contents=contents,
+            config=config
+        )
+    )
+
+
+def embed_content(*, model, contents, config=None):
+
+    return call_with_retries(
+        f"embed_content[{model}]",
+        lambda: client.models.embed_content(
+            model=model,
+            contents=contents,
+            config=config
+        )
+    )
+
+
+# ---------------------------------------------------
+# RESPONSES
+# ---------------------------------------------------
+
+def clean_json_response(text):
+    text = text.strip()
+
+    if text.startswith("```json"):
+        text = text[7:]
+
+    if text.startswith("```"):
+        text = text[3:]
+
+    if text.endswith("```"):
+        text = text[:-3]
+
+    return text.strip()
 
 
 # ---------------------------------------------------

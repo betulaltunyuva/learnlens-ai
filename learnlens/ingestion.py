@@ -12,7 +12,7 @@ from io import BytesIO
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from learnlens.config import CHUNK_OVERLAP, CHUNK_SIZE, GENERATION_MODEL
-from learnlens.llm import clean_json_response, client
+from learnlens.llm import clean_json_response, client, generate_content
 from learnlens.text_utils import split_text
 
 
@@ -386,7 +386,7 @@ Return exactly this structure:
 }
 """
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=[
             video_part,

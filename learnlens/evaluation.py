@@ -14,7 +14,7 @@ from ragas.llms import llm_factory
 from ragas.metrics.collections import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
 from learnlens.config import API_KEY, APP_DIR, EMBEDDING_DIMENSION, EMBEDDING_MODEL, GENERATION_MODEL
 from learnlens.grounding import REFUSAL_MESSAGE, is_refusal_answer
-from learnlens.llm import client, is_quota_error
+from learnlens.llm import embed_content, is_quota_error
 from learnlens.retrieval import retrieve_unified_sources
 from learnlens.text_utils import normalize_citation_text, write_json_file
 from learnlens.tutor import answer_unified_question
@@ -30,7 +30,7 @@ class FixedGeminiRagasEmbeddings(
         **kwargs
     ):
 
-        result = client.models.embed_content(
+        result = embed_content(
             model=EMBEDDING_MODEL,
             contents=text,
             config=types.EmbedContentConfig(

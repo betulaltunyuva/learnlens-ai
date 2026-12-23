@@ -11,7 +11,7 @@ from learnlens.grounding import references_hidden_visual
 from learnlens.ingestion import collect_source_image_parts
 from learnlens.knowledge_tags import auto_tag_knowledge_items, source_topic_tag
 from learnlens.learner_model import canonical_topic_name
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, clean_json_response, client, wrap_untrusted
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, clean_json_response, generate_content, wrap_untrusted
 from learnlens.retrieval import build_unified_knowledge_base, retrieve_unified_sources
 from learnlens.text_utils import normalize_question_text
 
@@ -84,7 +84,7 @@ LEARNING MATERIAL:
 {wrap_untrusted("material", source_chunk["text"])}
 """
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=prompt
     )
@@ -385,7 +385,7 @@ Return ONLY valid JSON:
                     except Exception:
                         pass
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=verification_contents,
         config=types.GenerateContentConfig(
@@ -755,7 +755,7 @@ Return this exact JSON structure:
 
         # API errors (including quota) propagate immediately so
         # a failing request is not retried 8 times.
-        response = client.models.generate_content(
+        response = generate_content(
             model=GENERATION_MODEL,
             contents=generation_contents,
             config=types.GenerateContentConfig(
@@ -964,7 +964,7 @@ Student answer:
 {wrap_untrusted("student_answer", student_answer)}
 """
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(

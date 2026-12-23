@@ -6,7 +6,7 @@ import os
 import streamlit as st
 from google.genai import types
 from learnlens.config import APP_DIR, GENERATION_MODEL
-from learnlens.llm import clean_json_response, client
+from learnlens.llm import clean_json_response, generate_content
 from learnlens.text_utils import as_string_list, write_json_file
 
 
@@ -255,7 +255,7 @@ KNOWLEDGE UNITS:
 
         try:
 
-            response = client.models.generate_content(
+            response = generate_content(
                 model=GENERATION_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(

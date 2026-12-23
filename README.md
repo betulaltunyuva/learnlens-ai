@@ -82,6 +82,10 @@ knowledge base and builds a tutor around it:
   documented constants, no black box.
 - **Quota-aware.** Embeddings and knowledge tags are cached, tagging is batched
   and need-based, and the benchmark stops cleanly on API quota errors.
+- **Resilient model calls.** Every Gemini call goes through one wrapper
+  (`learnlens/llm.py`) with a request timeout, exponential-backoff retries for
+  transient failures (5xx, timeouts, dropped connections), no retries on quota
+  errors, and logging of every attempt (`LEARNLENS_LOG_LEVEL`).
 
 ## Screenshots
 

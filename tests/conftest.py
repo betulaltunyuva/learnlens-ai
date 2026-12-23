@@ -28,11 +28,16 @@ class FakeModels:
 
 @pytest.fixture
 def fake_client(monkeypatch):
-    """Usage: models = fake_client(module, ['{"a": 1}'])"""
+    """Usage: models = fake_client(module, ['{"a": 1}'])
+
+    All model calls go through learnlens.llm, so the fake replaces
+    learnlens.llm.client (module is kept for readability at call sites).
+    """
+    import learnlens.llm as llm
 
     def install(module, responses):
         models = FakeModels(responses)
-        monkeypatch.setattr(module, "client", types.SimpleNamespace(models=models))
+        monkeypatch.setattr(llm, "client", types.SimpleNamespace(models=models))
         return models
 
     return install

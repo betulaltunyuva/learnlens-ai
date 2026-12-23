@@ -4,7 +4,7 @@ import streamlit as st
 from google.genai import types
 from learnlens.config import GENERATION_MODEL
 from learnlens.ingestion import collect_source_image_parts
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, client, wrap_untrusted
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, generate_content, wrap_untrusted
 from learnlens.retrieval import retrieve_chunks
 
 
@@ -36,7 +36,7 @@ USER QUESTION:
 {question}
 """
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=[image_part, prompt]
     )
@@ -73,7 +73,7 @@ STUDENT QUESTION:
 {question}
 """
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=[
             video_part,
@@ -169,7 +169,7 @@ STUDENT QUESTION:
             except Exception:
                 pass
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=contents
     )
@@ -454,7 +454,7 @@ Answer in the language of the student question above.
         )
     )
 
-    response = client.models.generate_content(
+    response = generate_content(
         model=GENERATION_MODEL,
         contents=contents
     )

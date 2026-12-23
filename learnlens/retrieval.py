@@ -5,7 +5,7 @@ import streamlit as st
 from google.genai import types
 from learnlens.config import EMBEDDING_DIMENSION, EMBEDDING_MODEL
 from learnlens.knowledge_tags import apply_knowledge_tags
-from learnlens.llm import client
+from learnlens.llm import embed_content
 
 
 def create_embeddings(chunks):
@@ -24,7 +24,7 @@ def create_embeddings(chunks):
             for chunk in batch
         ]
 
-        result = client.models.embed_content(
+        result = embed_content(
             model=EMBEDDING_MODEL,
             contents=contents,
             config=types.EmbedContentConfig(
@@ -39,7 +39,7 @@ def create_embeddings(chunks):
 
 
 def create_question_embedding(question):
-    result = client.models.embed_content(
+    result = embed_content(
         model=EMBEDDING_MODEL,
         contents=question,
         config=types.EmbedContentConfig(

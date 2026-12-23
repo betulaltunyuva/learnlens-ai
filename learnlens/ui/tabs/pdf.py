@@ -3,7 +3,7 @@
 import streamlit as st
 from learnlens.config import GENERATION_MODEL, TOP_K
 from learnlens.ingestion import collect_source_image_parts, extract_pdf_chunks
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, client, describe_api_error, wrap_untrusted
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, describe_api_error, generate_content, wrap_untrusted
 from learnlens.retrieval import create_embeddings, retrieve_chunks
 from learnlens.text_utils import create_file_signature
 from learnlens.ui.components import eyebrow_label, section_header, status_badges
@@ -234,7 +234,7 @@ STUDENT QUESTION:
                         )
 
                         with st.spinner("Generating grounded answer…"):
-                            response = client.models.generate_content(
+                            response = generate_content(
                                 model=GENERATION_MODEL,
                                 contents=pdf_contents
                             )
