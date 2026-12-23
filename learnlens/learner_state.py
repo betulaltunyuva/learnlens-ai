@@ -6,6 +6,11 @@ learner id, carried in the URL as ?learner=<id>, and stores progress in
 data/learners/<id>.json, so visitors never overwrite each other.
 """
 
+from __future__ import annotations
+
+from typing import TypeGuard
+
+
 import json
 import os
 import re
@@ -31,7 +36,7 @@ LOCAL_LEARNER_ID = "local"
 LEARNER_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{8,64}")
 
 
-def is_valid_learner_id(learner_id):
+def is_valid_learner_id(learner_id: object) -> TypeGuard[str]:
 
     return bool(
         isinstance(learner_id, str)
@@ -39,7 +44,7 @@ def is_valid_learner_id(learner_id):
     )
 
 
-def resolve_learner_id():
+def resolve_learner_id() -> str:
     """
     Picks this session's learner id once and stores it in
     st.session_state.learner_id. In multi-user mode a valid
@@ -65,7 +70,7 @@ def resolve_learner_id():
     return learner_id
 
 
-def learner_state_path(learner_id=None):
+def learner_state_path(learner_id: str | None = None) -> str:
 
     if learner_id is None:
         learner_id = st.session_state.get(
@@ -85,7 +90,7 @@ def learner_state_path(learner_id=None):
     )
 
 
-def save_learner_state():
+def save_learner_state() -> bool:
 
     state_data = {
         "learner_profile": st.session_state.get(
@@ -184,7 +189,7 @@ def save_learner_state():
         return False
 
 
-def load_learner_state():
+def load_learner_state() -> None:
 
     state_file = learner_state_path()
 
@@ -263,7 +268,7 @@ def load_learner_state():
         )
 
 
-def ensure_core_state():
+def ensure_core_state() -> None:
     """
     Guarantees every core learner/assessment key exists with a
     valid type, whatever learner_state.json contained (missing

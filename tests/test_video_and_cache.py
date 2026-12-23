@@ -108,3 +108,13 @@ def test_embeddings_are_cached_on_disk(monkeypatch, tmp_path):
     assert first.shape == (3, config.EMBEDDING_DIMENSION)
     np.testing.assert_array_equal(second[:3], first)
     assert second[3][0] == 4.0
+
+
+def test_sample_pdf_is_chunked_per_page():
+    import os
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    data = open(os.path.join(root, "sample_materials", "kmeans_notes.pdf"), "rb").read()
+    chunks = ingestion.extract_pdf_chunks([("kmeans_notes.pdf", data)])[0]
+    assert sorted({c["page"] for c in chunks}) == [1, 2]
+    assert any("elbow" in c["text"].lower() for c in chunks if c["page"] == 2)

@@ -6,6 +6,10 @@ dropped connections) with exponential backoff, never retries quota errors
 (the app stops cleanly on those), and logs each call.
 """
 
+from __future__ import annotations
+
+from typing import Any, Callable, TypeVar
+
 import logging
 import random
 import re
@@ -18,6 +22,8 @@ from google.genai import types
 from learnlens.config import API_KEY
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 REQUEST_TIMEOUT_SECONDS = 180
 MAX_ATTEMPTS = 3
@@ -47,7 +53,7 @@ QUOTA_ERROR_MESSAGE = (
 )
 
 
-def is_quota_error(error):
+def is_quota_error(error: BaseException | None) -> bool:
     """
     Detects Gemini 429 / RESOURCE_EXHAUSTED errors, also when
     RAGAS or the OpenAI client wraps the original exception.
@@ -81,7 +87,7 @@ def is_quota_error(error):
     return False
 
 
-def is_transient_error(error):
+def is_transient_error(error: BaseException) -> bool:
     """
     True for failures worth retrying: 5xx / 408 responses, timeouts
     and dropped connections. Quota and other 4xx errors are final.
@@ -98,7 +104,7 @@ def is_transient_error(error):
     return code in TRANSIENT_STATUS_CODES
 
 
-def describe_api_error(error):
+def describe_api_error(error: BaseException) -> str:
     """
     Short, user-facing error text (no long API payloads).
     """
@@ -118,7 +124,11 @@ def describe_api_error(error):
 # MODEL CALLS
 # ---------------------------------------------------
 
-def call_with_retries(operation, request, max_attempts=MAX_ATTEMPTS):
+def call_with_retries(
+    operation: str,
+    request: Callable[[], T],
+    max_attempts: int = MAX_ATTEMPTS,
+) -> T:
     """
     Runs request() and retries transient errors with exponential
     backoff (1.5 s, 3 s, ... plus jitter). Other errors are raised
@@ -172,12 +182,65 @@ def call_with_retries(operation, request, max_attempts=MAX_ATTEMPTS):
 
         return result
 
+    raise AssertionError("unreachable: the last attempt returns or raises")
 
-def generate_content(*, model, contents, config=None):
+
+def response_text(response: types.GenerateContentResponse) -> str:
+    """
+    The text of a model response. An empty or blocked response raises a
+    readable ValueError instead of passing None on.
+    """
+
+    text = getattr(response, "text", None)
+
+    if not text or not text.strip():
+        raise ValueError(
+            "Gemini returned an empty response (it may have been "
+            "blocked by a safety filter). Please try again or "
+            "rephrase the request."
+        )
+
+    return text
+
+
+def embedding_values(
+    response: types.EmbedContentResponse,
+    expected: int,
+) -> list[list[float]]:
+    """Embedding vectors of a response; fails loudly on a count mismatch."""
+
+    embeddings = response.embeddings or []
+    values = [list(embedding.values or []) for embedding in embeddings]
+
+    if len(values) != expected or not all(values):
+        raise ValueError(
+            f"Gemini returned {len(values)} embeddings for "
+            f"{expected} texts."
+        )
+
+    return values
+
+
+def require_client() -> genai.Client:
+
+    if client is None:
+        raise RuntimeError(
+            "Gemini API key is not configured (GEMINI_API_KEY)."
+        )
+
+    return client
+
+
+def generate_content(
+    *,
+    model: str,
+    contents: Any,
+    config: types.GenerateContentConfig | None = None,
+) -> types.GenerateContentResponse:
 
     return call_with_retries(
         f"generate_content[{model}]",
-        lambda: client.models.generate_content(
+        lambda: require_client().models.generate_content(
             model=model,
             contents=contents,
             config=config
@@ -185,11 +248,16 @@ def generate_content(*, model, contents, config=None):
     )
 
 
-def embed_content(*, model, contents, config=None):
+def embed_content(
+    *,
+    model: str,
+    contents: Any,
+    config: types.EmbedContentConfig | None = None,
+) -> types.EmbedContentResponse:
 
     return call_with_retries(
         f"embed_content[{model}]",
-        lambda: client.models.embed_content(
+        lambda: require_client().models.embed_content(
             model=model,
             contents=contents,
             config=config
@@ -201,7 +269,7 @@ def embed_content(*, model, contents, config=None):
 # RESPONSES
 # ---------------------------------------------------
 
-def clean_json_response(text):
+def clean_json_response(text: str) -> str:
     text = text.strip()
 
     if text.startswith("```json"):
@@ -229,7 +297,7 @@ UNTRUSTED_CONTENT_RULE = (
 )
 
 
-def wrap_untrusted(tag, text):
+def wrap_untrusted(tag: str, text: object) -> str:
     """
     Puts untrusted text between <tag> and </tag>. Any tag of the
     same name inside the text is neutralised, so the text cannot

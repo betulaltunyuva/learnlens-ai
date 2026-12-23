@@ -15,7 +15,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white">
   <img alt="Google Gemini" src="https://img.shields.io/badge/Google%20Gemini-API-8E75B2?logo=googlegemini&logoColor=white">
-  <img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-0.4.3-0F172A">
+  <img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-0.4.4-0F172A">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-22C55E">
   <a href="https://github.com/betulaltunyuva/learnlens-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/betulaltunyuva/learnlens-ai/actions/workflows/ci.yml/badge.svg"></a>
 </p>
@@ -393,7 +393,7 @@ course material."*); English refusal phrasings are recognised as well.
 | **Context Precision** | Are the retrieved units relevant (and ranked well) for the reference answer? |
 | **Context Recall** | Does the retrieved context contain what the reference answer needs? |
 
-RAGAS 0.4.3 uses Gemini as judge through Gemini's OpenAI-compatible endpoint
+RAGAS 0.4.4 uses Gemini as judge through Gemini's OpenAI-compatible endpoint
 (the `openai` Python client, no OpenAI account), and a fixed 768-dimensional Gemini
 embedding wrapper so that dimensions always match.
 
@@ -434,7 +434,7 @@ embedding wrapper so that dimensions always match.
   - Gemini OpenAI-compatible endpoint — RAGAS judge via the `openai` client
 - **PyMuPDF** (PDF text and figures), **python-pptx** (slides), **NumPy**
   (vector search)
-- **RAGAS 0.4.3** (evaluation), **python-dotenv**
+- **RAGAS 0.4.4** (evaluation), **python-dotenv**
 
 ## Installation
 
@@ -452,6 +452,12 @@ venv\Scripts\activate
 source venv/bin/activate
 
 pip install -r requirements.txt
+```
+
+For the exact versions LearnLens is tested with (the same set CI uses):
+
+```bash
+pip install -c requirements.lock -r requirements.txt
 ```
 
 ## Environment setup
@@ -498,6 +504,7 @@ The app opens at http://localhost:8501. Local files created while running
 ```bash
 pip install -r requirements-dev.txt
 ruff check .
+mypy
 pytest
 ```
 
@@ -507,7 +514,8 @@ questions and repetition rate, EMA mastery and the synthetic benchmark values,
 citation matching (`Slide 7` ≠ `Slide 70`), test-set validation, retrieval
 ranking, quota-error detection, grader output parsing — plus a smoke test that
 renders the whole Streamlit app with `streamlit.testing`. GitHub Actions runs
-lint and tests on every push.
+lint, the mypy type check and the tests on every push, with the exact versions
+from `requirements.lock`.
 
 ## Demo flow
 
@@ -531,7 +539,7 @@ lint and tests on every push.
 ```
 LearnLens-AI/
 ├── app.py                   # Streamlit entry point: page setup, wires the tabs together
-├── learnlens/               # Application package (no UI code outside learnlens/ui)
+├── learnlens/               # Application package (typed core, checked with mypy)
 │   ├── config.py            # Settings, model names, file locations
 │   ├── llm.py               # Gemini client, JSON / API-error helpers
 │   ├── ingestion.py         # PDF, PowerPoint and video → knowledge units
@@ -560,7 +568,9 @@ LearnLens-AI/
 ├── tests/                   # pytest suite (offline) incl. a Streamlit smoke test
 ├── .github/workflows/ci.yml # Lint + tests on every push
 ├── pyproject.toml           # Ruff and pytest configuration
-├── requirements-dev.txt     # pytest, ruff
+├── requirements-dev.txt     # pytest, ruff, mypy
+├── requirements.lock        # Exact tested versions (CI installs these)
+├── scripts/make_lock.py     # Regenerates requirements.lock
 ├── LICENSE                  # MIT
 ├── README.md
 ├── SUBMISSION.md            # Devpost-ready project summary

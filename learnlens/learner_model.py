@@ -1,5 +1,10 @@
 """EMA mastery, canonical topics and conversation evidence."""
 
+from __future__ import annotations
+
+from typing import Any, Iterable, Sequence
+from learnlens.schemas import KnowledgeUnit
+
 import os
 import streamlit as st
 import unicodedata
@@ -50,7 +55,7 @@ STRUGGLE_SIGNALS = [
 ]
 
 
-def canonical_topic_name(topic):
+def canonical_topic_name(topic: object) -> str:
     """
     Maps a topic label to the spelling already used by the
     learner model or the knowledge tags when they differ only in
@@ -95,7 +100,7 @@ def canonical_topic_name(topic):
     return cleaned
 
 
-def ema_update(old_mastery, evidence, alpha):
+def ema_update(old_mastery: float, evidence: float, alpha: float) -> float:
     """
     The single mastery update rule used everywhere
     (quiz answers, tutor conversations, simulations):
@@ -111,7 +116,7 @@ def ema_update(old_mastery, evidence, alpha):
     return max(0.0, min(1.0, new_mastery))
 
 
-def update_learner_mastery(topic, evidence, alpha):
+def update_learner_mastery(topic: object, evidence: float, alpha: float):
 
     if not isinstance(
         st.session_state.get("learner_mastery"),
@@ -142,7 +147,7 @@ def update_learner_mastery(topic, evidence, alpha):
     return new_mastery
 
 
-def record_quiz_mastery(topic, is_correct):
+def record_quiz_mastery(topic: object, is_correct: bool):
 
     return update_learner_mastery(
         topic,
@@ -151,7 +156,7 @@ def record_quiz_mastery(topic, is_correct):
     )
 
 
-def has_struggle_signal(question):
+def has_struggle_signal(question: object) -> bool:
 
     text = unicodedata.normalize(
         "NFC",
@@ -164,7 +169,7 @@ def has_struggle_signal(question):
     )
 
 
-def detect_conversation_topic(question, retrieved_sources):
+def detect_conversation_topic(question: str, retrieved_sources: Sequence[KnowledgeUnit]):
     """
     1. Topic metadata of the most relevant retrieved source
        (knowledge tags or video segment topic).
@@ -215,9 +220,9 @@ def detect_conversation_topic(question, retrieved_sources):
 
 
 def record_conversation_mastery(
-    question,
-    retrieved_sources,
-    answer
+    question: str,
+    retrieved_sources: Sequence[KnowledgeUnit],
+    answer: str,
 ):
     """
     Conversation-based heuristic evidence.
@@ -278,7 +283,7 @@ def record_conversation_mastery(
     }
 
 
-def mastery_status_label(mastery):
+def mastery_status_label(mastery: float) -> str:
 
     if mastery >= 0.75:
         return "🟢 Mastered"
@@ -293,7 +298,7 @@ def mastery_status_label(mastery):
 # SIMULATED PERSONALIZATION BENCHMARK
 # ---------------------------------------------------
 
-PERSONALIZATION_PROFILES = [
+PERSONALIZATION_PROFILES: list[dict[str, Any]] = [
     {
         "profile": "Beginner",
         "initial_mastery": 0.30,
@@ -315,7 +320,7 @@ PERSONALIZATION_PROFILES = [
 ]
 
 
-def format_evidence_sequence(sequence):
+def format_evidence_sequence(sequence: Iterable[bool]) -> str:
 
     return ", ".join(
         "correct" if is_correct else "incorrect"
@@ -323,7 +328,7 @@ def format_evidence_sequence(sequence):
     )
 
 
-def run_personalization_benchmark():
+def run_personalization_benchmark() -> list[dict[str, Any]]:
     """
     Deterministic simulation (no API calls) that replays
     synthetic quiz evidence through the same ema_update rule

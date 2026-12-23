@@ -1,5 +1,10 @@
 """PDF, PowerPoint and video ingestion into knowledge units."""
 
+from __future__ import annotations
+
+from typing import Any, Iterable, Sequence
+from learnlens.schemas import VideoFileRef
+
 import hashlib
 import json
 import logging
@@ -14,7 +19,7 @@ from io import BytesIO
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from learnlens.config import CHUNK_OVERLAP, CHUNK_SIZE, GENERATION_MODEL
-from learnlens.llm import clean_json_response, client, generate_content
+from learnlens.llm import clean_json_response, client, generate_content, response_text
 from learnlens.text_utils import split_text
 
 logger = logging.getLogger(__name__)
@@ -191,7 +196,7 @@ def collect_source_image_parts(
     return parts
 
 
-def extract_pdf_chunks(files):
+def extract_pdf_chunks(files: Iterable[tuple[str, bytes]]):
     chunks = []
     full_text_parts = []
     file_infos = []
@@ -207,7 +212,8 @@ def extract_pdf_chunks(files):
             "pages": len(document)
         })
 
-        for page_number, page in enumerate(document):
+        for page_number in range(document.page_count):
+            page = document.load_page(page_number)
             page_text = page.get_text("text").strip()
 
             page_images = extract_pdf_page_images(
@@ -254,7 +260,7 @@ def extract_pdf_chunks(files):
 # VIDEO FUNCTIONS
 # ---------------------------------------------------
 
-def parse_timestamp(value):
+def parse_timestamp(value: object) -> float | None:
     """'mm:ss' or 'hh:mm:ss' (seconds may have decimals) -> seconds."""
 
     parts = str(value or "").strip().split(":")
@@ -278,14 +284,14 @@ def parse_timestamp(value):
     return seconds
 
 
-def format_timestamp(seconds):
+def format_timestamp(seconds: float) -> str:
 
     seconds = int(round(seconds))
 
     return f"{seconds // 60:02d}:{seconds % 60:02d}"
 
 
-def video_duration_seconds(video_file):
+def video_duration_seconds(video_file: object) -> float | None:
     """Duration reported by the Gemini Files API ('108s'), if any."""
 
     metadata = getattr(video_file, "video_metadata", None) or {}
@@ -297,7 +303,10 @@ def video_duration_seconds(video_file):
     return float(match.group(1)) if match else None
 
 
-def validate_video_segments(chunks, duration_seconds=None):
+def validate_video_segments(
+    chunks: Sequence[dict[str, Any]],
+    duration_seconds: float | None = None,
+) -> list[dict[str, Any]]:
     """
     Model-written timestamps are checked before they become citations:
     segments with unreadable times, end <= start, or a start after the
@@ -346,7 +355,7 @@ def validate_video_segments(chunks, duration_seconds=None):
     return valid
 
 
-def delete_gemini_file(name):
+def delete_gemini_file(name: str | None) -> None:
     """Best-effort removal of an uploaded file (they also expire after 48 h)."""
 
     if not name or client is None:
@@ -364,7 +373,7 @@ def delete_gemini_file(name):
         )
 
 
-def release_video_file():
+def release_video_file() -> None:
     """Forget this session's uploaded video and delete it from Gemini."""
 
     file_ref = st.session_state.pop("video_file_ref", None)
@@ -469,7 +478,10 @@ def upload_video_to_gemini(uploaded_video):
         ):
             os.remove(temp_path)
 
-def create_video_knowledge_chunks(video_ref, video_name):
+def create_video_knowledge_chunks(
+    video_ref: VideoFileRef,
+    video_name: str,
+) -> list[dict[str, Any]]:
     """
     Converts an uploaded video into timestamped
     knowledge-base chunks.
@@ -526,7 +538,7 @@ Return exactly this structure:
     )
 
     cleaned = clean_json_response(
-        response.text
+        response_text(response)
     )
 
     data = json.loads(cleaned)
@@ -578,7 +590,7 @@ Return exactly this structure:
 # POWERPOINT / SLIDE FUNCTIONS
 # ---------------------------------------------------
 
-def extract_pptx_slides(file_name, file_bytes):
+def extract_pptx_slides(file_name: str, file_bytes: bytes) -> list[dict[str, Any]]:
     """
     Extracts text and embedded images from PowerPoint slides.
     """

@@ -5,6 +5,10 @@ live here once, so a rule change applies to every prompt (PDF, slides,
 video, image and the unified tutor) instead of drifting between copies.
 """
 
+from __future__ import annotations
+
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
 from learnlens.grounding import REFUSAL_MESSAGE
 from learnlens.llm import UNTRUSTED_CONTENT_RULE, wrap_untrusted
 
@@ -35,7 +39,7 @@ CITATIONS = {
 }
 
 
-def numbered(rules):
+def numbered(rules: Iterable[str]) -> str:
 
     return "\n".join(
         f"{number}. {rule}"
@@ -43,7 +47,7 @@ def numbered(rules):
     )
 
 
-def grounding_rules(citation_style, extra_rules=()):
+def grounding_rules(citation_style: str, extra_rules: Iterable[str] = ()) -> str:
     """Rules for answers that must come only from retrieved material."""
 
     return numbered([
@@ -59,7 +63,13 @@ def grounding_rules(citation_style, extra_rules=()):
     ])
 
 
-def grounded_prompt(task, rules, material, question, preamble=""):
+def grounded_prompt(
+    task: str,
+    rules: str,
+    material: str,
+    question: str,
+    preamble: str = "",
+) -> str:
     """
     A complete grounded prompt: persona, task, optional preamble (e.g. the
     learner profile), rules, the untrusted material in <material> tags and
@@ -90,7 +100,10 @@ Answer in the language of the student question above.
 """
 
 
-def format_sources(sources, header):
+def format_sources(
+    sources: Sequence[Mapping[str, Any]],
+    header: Callable[[Mapping[str, Any]], str],
+) -> str:
     """
     One block per retrieved source. header(source) returns the lines that
     identify it (file, page / slide, citation).

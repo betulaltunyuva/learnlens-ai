@@ -1,10 +1,16 @@
 """Grounded answers for images, video, slides and the unified tutor."""
 
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+from learnlens.schemas import KnowledgeUnit, LearnerProfile, TopicStats, VideoFileRef
+
+import numpy as np
 import streamlit as st
 from google.genai import types
 from learnlens.config import GENERATION_MODEL, TOP_K
 from learnlens.ingestion import collect_source_image_parts
-from learnlens.llm import generate_content
+from learnlens.llm import generate_content, response_text
 from learnlens.prompts import (
     LANGUAGE_RULE,
     REFUSAL_RULE,
@@ -55,10 +61,10 @@ STUDENT QUESTION:
         contents=[image_part, prompt]
     )
 
-    return response.text
+    return response_text(response)
 
 
-def answer_video_question(video_ref, question):
+def answer_video_question(video_ref: VideoFileRef, question: str) -> str:
 
     video_part = types.Part.from_uri(
         file_uri=video_ref["uri"],
@@ -95,10 +101,14 @@ STUDENT QUESTION:
         ]
     )
 
-    return response.text
+    return response_text(response)
 
 
-def answer_pdf_question(question, pdf_chunks, pdf_embeddings):
+def answer_pdf_question(
+    question: str,
+    pdf_chunks: Sequence[dict[str, Any]],
+    pdf_embeddings: np.ndarray,
+) -> tuple[str, list[dict[str, Any]]]:
     """Grounded answer from the uploaded PDFs; returns (text, chunks)."""
 
     retrieved_chunks = retrieve_chunks(
@@ -140,14 +150,14 @@ def answer_pdf_question(question, pdf_chunks, pdf_embeddings):
         contents=contents
     )
 
-    return response.text, retrieved_chunks
+    return response_text(response), retrieved_chunks
 
 
 def answer_slide_question(
-    question,
-    slide_chunks,
-    slide_embeddings
-):
+    question: str,
+    slide_chunks: Sequence[dict[str, Any]],
+    slide_embeddings: np.ndarray,
+) -> tuple[str, list[dict[str, Any]]]:
 
     retrieved_slides = retrieve_chunks(
         question,
@@ -171,7 +181,7 @@ def answer_slide_question(
         question=question
     )
 
-    contents = [prompt]
+    contents: list[Any] = [prompt]
 
     # Add relevant images from retrieved slides.
     # Maximum 2 images per slide to keep requests manageable.
@@ -198,15 +208,15 @@ def answer_slide_question(
         contents=contents
     )
 
-    return response.text, retrieved_slides
+    return response_text(response), retrieved_slides
 
 
 def answer_unified_question(
-    question,
-    retrieved_sources,
-    learner_profile=None,
-    topic_performance=None
-):
+    question: str,
+    retrieved_sources: Sequence[KnowledgeUnit],
+    learner_profile: LearnerProfile | None = None,
+    topic_performance: Mapping[str, TopicStats] | None = None,
+) -> str:
     
 
     if learner_profile is None:
@@ -428,4 +438,4 @@ PERSONALIZATION INSTRUCTIONS:
         contents=contents
     )
 
-    return response.text
+    return response_text(response)

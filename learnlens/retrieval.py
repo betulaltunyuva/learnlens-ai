@@ -1,5 +1,10 @@
 """Embeddings, the unified knowledge base and retrieval."""
 
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+from learnlens.schemas import KnowledgeUnit
+
 import hashlib
 import logging
 import os
@@ -10,7 +15,7 @@ from google.genai import types
 from learnlens import config
 from learnlens.config import EMBEDDING_DIMENSION, EMBEDDING_MODEL
 from learnlens.knowledge_tags import apply_knowledge_tags
-from learnlens.llm import embed_content
+from learnlens.llm import embed_content, embedding_values
 
 logger = logging.getLogger(__name__)
 
@@ -21,24 +26,24 @@ EMBEDDING_BATCH_SIZE = 40
 # EMBEDDING CACHE (disk, keyed by model + dimension + text)
 # ---------------------------------------------------
 
-def embedding_cache_dir():
+def embedding_cache_dir() -> str:
 
     return os.path.join(config.APP_DIR, "data", "embedding_cache")
 
 
-def embedding_cache_key(text):
+def embedding_cache_key(text: str) -> str:
 
     return hashlib.sha256(
         f"{EMBEDDING_MODEL}|{EMBEDDING_DIMENSION}|{text}".encode("utf-8")
     ).hexdigest()
 
 
-def _embedding_cache_path(key):
+def _embedding_cache_path(key: str) -> str:
 
     return os.path.join(embedding_cache_dir(), key[:2], key + ".npy")
 
 
-def load_cached_embedding(key):
+def load_cached_embedding(key: str) -> np.ndarray | None:
 
     try:
         vector = np.load(_embedding_cache_path(key))
@@ -51,7 +56,7 @@ def load_cached_embedding(key):
     return vector.astype(np.float32)
 
 
-def save_cached_embedding(key, vector):
+def save_cached_embedding(key: str, vector: np.ndarray) -> None:
     """Atomic write; a failing cache never breaks an upload."""
 
     path = _embedding_cache_path(key)
@@ -66,7 +71,7 @@ def save_cached_embedding(key, vector):
         logger.warning("Embedding cache write failed: %s", error)
 
 
-def create_embeddings(chunks):
+def create_embeddings(chunks: Sequence[Mapping[str, Any]]) -> np.ndarray:
     """
     Embeds every chunk's text. Texts embedded before (same model and
     dimension) come from the disk cache, so re-uploading material in a
@@ -97,9 +102,10 @@ def create_embeddings(chunks):
             )
         )
 
-        for index, embedding in zip(batch, result.embeddings):
-            vectors[index] = np.array(embedding.values, dtype=np.float32)
-            save_cached_embedding(keys[index], vectors[index])
+        for index, values in zip(batch, embedding_values(result, len(batch))):
+            vector = np.array(values, dtype=np.float32)
+            vectors[index] = vector
+            save_cached_embedding(keys[index], vector)
 
     if chunks:
         logger.info(
@@ -111,7 +117,7 @@ def create_embeddings(chunks):
     return np.array(vectors, dtype=np.float32)
 
 
-def create_question_embedding(question):
+def create_question_embedding(question: str) -> np.ndarray:
     result = embed_content(
         model=EMBEDDING_MODEL,
         contents=question,
@@ -121,12 +127,12 @@ def create_question_embedding(question):
     )
 
     return np.array(
-        result.embeddings[0].values,
+        embedding_values(result, 1)[0],
         dtype=np.float32
     )
 
 
-def cosine_similarity(query_vector, document_vectors):
+def cosine_similarity(query_vector: np.ndarray, document_vectors: np.ndarray) -> np.ndarray:
     query_norm = np.linalg.norm(query_vector)
     document_norms = np.linalg.norm(document_vectors, axis=1)
 
@@ -139,7 +145,12 @@ def cosine_similarity(query_vector, document_vectors):
     return similarities
 
 
-def retrieve_chunks(question, chunks, document_embeddings, top_k=4):
+def retrieve_chunks(
+    question: str,
+    chunks: Sequence[dict[str, Any]],
+    document_embeddings: np.ndarray,
+    top_k: int = 4,
+) -> list[dict[str, Any]]:
     question_embedding = create_question_embedding(question)
 
     similarities = cosine_similarity(
@@ -262,11 +273,11 @@ def build_unified_knowledge_base():
 
 
 def retrieve_unified_sources(
-    question,
-    items,
-    vectors,
-    top_k=6
-):
+    question: str,
+    items: Sequence[KnowledgeUnit],
+    vectors: np.ndarray,
+    top_k: int = 6,
+) -> list[KnowledgeUnit]:
 
     question_embedding = (
         create_question_embedding(
@@ -298,7 +309,11 @@ def retrieve_unified_sources(
     return results
 
 
-def filter_items_by_scope(items, vectors, scope):
+def filter_items_by_scope(
+    items: Sequence[KnowledgeUnit],
+    vectors: np.ndarray,
+    scope: str,
+) -> tuple[list[KnowledgeUnit], np.ndarray | None]:
 
     scope_types = {
         "PDF": "pdf",

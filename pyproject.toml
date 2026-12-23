@@ -18,3 +18,10 @@ select = ["F", "E4", "E7", "E9", "W6"]
 testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["learnlens"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true

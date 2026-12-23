@@ -1,5 +1,9 @@
 """Small text, hashing and JSON-file helpers."""
 
+from __future__ import annotations
+
+from typing import Any, Iterable
+
 import hashlib
 import json
 import os
@@ -11,7 +15,7 @@ import unicodedata
 # PDF RAG FUNCTIONS
 # ---------------------------------------------------
 
-def split_text(text, chunk_size=1200, overlap=200):
+def split_text(text: str, chunk_size: int = 1200, overlap: int = 200) -> list[str]:
     chunks = []
     start = 0
 
@@ -30,7 +34,7 @@ def split_text(text, chunk_size=1200, overlap=200):
     return chunks
 
 
-def create_file_signature(files):
+def create_file_signature(files: Iterable[tuple[str, bytes]]) -> str:
     hasher = hashlib.sha256()
 
     for file_name, file_bytes in files:
@@ -40,14 +44,14 @@ def create_file_signature(files):
     return hasher.hexdigest()
 
 
-def normalize_question_text(text):
+def normalize_question_text(text: str) -> str:
 
     return " ".join(
         text.lower().strip().split()
     )
 
 
-def normalize_for_matching(text):
+def normalize_for_matching(text: object) -> str:
     """
     Deterministic normalization for phrase matching:
     Turkish dotless/dotted i, diacritics, case, Markdown,
@@ -74,7 +78,7 @@ def normalize_for_matching(text):
     return " ".join(text.split())
 
 
-def normalize_topic_key(topic):
+def normalize_topic_key(topic: object) -> str:
 
     return " ".join(
         unicodedata.normalize(
@@ -84,7 +88,7 @@ def normalize_topic_key(topic):
     ).casefold()
 
 
-def write_json_file(path, data):
+def write_json_file(path: str, data: Any) -> None:
 
     temporary_file = path + ".tmp"
 
@@ -104,7 +108,7 @@ def write_json_file(path, data):
     os.replace(temporary_file, path)
 
 
-def normalize_citation_text(text):
+def normalize_citation_text(text: object) -> str:
 
     text = unicodedata.normalize(
         "NFC",
@@ -118,7 +122,7 @@ def normalize_citation_text(text):
     return text.strip()
 
 
-def as_string_list(value, limit=6):
+def as_string_list(value: object, limit: int = 6) -> list[str]:
 
     if isinstance(value, str):
         value = value.split(",")

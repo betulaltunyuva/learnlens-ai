@@ -1,5 +1,9 @@
 """Adaptive, verified assessment questions and grading."""
 
+from __future__ import annotations
+
+from typing import Any, Iterable, Mapping
+
 import json
 import numpy as np
 import random
@@ -11,7 +15,7 @@ from learnlens.grounding import references_hidden_visual
 from learnlens.ingestion import collect_source_image_parts
 from learnlens.knowledge_tags import auto_tag_knowledge_items, source_topic_tag
 from learnlens.learner_model import canonical_topic_name
-from learnlens.llm import UNTRUSTED_CONTENT_RULE, clean_json_response, generate_content, wrap_untrusted
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, clean_json_response, generate_content, response_text, wrap_untrusted
 from learnlens.retrieval import build_unified_knowledge_base, retrieve_unified_sources
 from learnlens.text_utils import normalize_question_text
 
@@ -89,7 +93,7 @@ LEARNING MATERIAL:
         contents=prompt
     )
 
-    cleaned = clean_json_response(response.text)
+    cleaned = clean_json_response(response_text(response))
 
     quiz_data = json.loads(cleaned)
 
@@ -110,7 +114,7 @@ LEARNING MATERIAL:
     return quiz_data
 
 
-def update_difficulty(is_correct):
+def update_difficulty(is_correct: bool) -> None:
     """
     Adjusts question difficulty according to performance.
     """
@@ -140,7 +144,7 @@ def update_difficulty(is_correct):
             st.session_state.quiz_difficulty = "Easy"
 
 
-def update_topic_performance(topic, is_correct):
+def update_topic_performance(topic: object, is_correct: bool) -> None:
     """
     Tracks performance for each topic.
     """
@@ -163,7 +167,7 @@ def update_topic_performance(topic, is_correct):
         st.session_state.topic_performance[topic]["correct"] += 1
 
 
-def reset_quiz():
+def reset_quiz() -> None:
     """
     Resets only the current assessment session.
     Long-term learner history (topic_performance,
@@ -208,11 +212,7 @@ def reset_quiz():
     st.session_state.setdefault("conversation_counts", {})
     st.session_state.setdefault("seen_questions", set())
 
-def is_similar_question(
-    new_question,
-    old_question,
-    threshold=0.82
-):
+def is_similar_question(new_question: str, old_question: str, threshold: float = 0.82) -> bool:
 
     new_text = normalize_question_text(
         new_question
@@ -394,7 +394,7 @@ Return ONLY valid JSON:
     )
 
     cleaned = clean_json_response(
-        response.text
+        response_text(response)
     )
 
     # An unreadable verdict counts as "not verified";
@@ -764,7 +764,7 @@ Return this exact JSON structure:
         )
 
         cleaned = clean_json_response(
-            response.text
+            response_text(response)
         )
 
         # A malformed response only skips this attempt.
@@ -946,9 +946,9 @@ Rules:
 
 
 def grade_open_answer(
-    question_data,
-    student_answer
-):
+    question_data: Mapping[str, Any],
+    student_answer: str,
+) -> tuple[bool, str]:
 
     prompt = f"""
 Question:
@@ -974,7 +974,7 @@ Student answer:
     )
 
     cleaned = clean_json_response(
-        response.text
+        response_text(response)
     )
 
     try:
@@ -1011,7 +1011,7 @@ Student answer:
 # QUESTION REPETITION RATE
 # ---------------------------------------------------
 
-def compute_question_repetition_rate(quiz_history):
+def compute_question_repetition_rate(quiz_history: Iterable[object]) -> dict[str, Any]:
     """
     Compares every accepted question with all earlier
     accepted questions using the same is_similar_question
@@ -1052,7 +1052,7 @@ def compute_question_repetition_rate(quiz_history):
     }
 
 
-def format_repetition_rate(repetition):
+def format_repetition_rate(repetition: Mapping[str, Any]) -> str:
 
     return (
         f"{repetition['repeated_questions']} / "

@@ -83,3 +83,19 @@ def test_app_shows_a_clear_message_without_key(monkeypatch):
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
     assert not at.exception
     assert any("API key could not be found" in e.value for e in at.error)
+
+
+@pytest.mark.parametrize("text", [None, "", "   "])
+def test_empty_or_blocked_responses_raise_a_readable_error(text):
+    with pytest.raises(ValueError, match="empty response"):
+        llm.response_text(types.SimpleNamespace(text=text))
+    assert llm.response_text(types.SimpleNamespace(text="ok")) == "ok"
+
+
+def test_embedding_count_mismatch_is_an_error():
+    good = types.SimpleNamespace(embeddings=[types.SimpleNamespace(values=[0.1, 0.2])])
+    assert llm.embedding_values(good, 1) == [[0.1, 0.2]]
+    with pytest.raises(ValueError, match="1 embeddings for 2 texts"):
+        llm.embedding_values(good, 2)
+    with pytest.raises(ValueError):
+        llm.embedding_values(types.SimpleNamespace(embeddings=None), 1)

@@ -1,5 +1,8 @@
 """Refusal detection and hidden-visual checks used across the app."""
 
+from __future__ import annotations
+
+
 from learnlens.text_utils import normalize_for_matching
 
 
@@ -52,7 +55,7 @@ HIDDEN_VISUAL_PHRASES = [
 ]
 
 
-def references_hidden_visual(question_text):
+def references_hidden_visual(question_text: str) -> bool:
 
     normalized = normalize_for_matching(question_text)
 
@@ -62,7 +65,7 @@ def references_hidden_visual(question_text):
     )
 
 
-def is_refusal_answer(answer):
+def is_refusal_answer(answer: object) -> bool:
 
     text = normalize_for_matching(answer)
 

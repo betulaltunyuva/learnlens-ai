@@ -1,5 +1,10 @@
 """RAGAS evaluation, the benchmark and its reports."""
 
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+from learnlens.schemas import BenchmarkResult, TestCase
+
 import asyncio
 import csv
 import json
@@ -14,7 +19,7 @@ from ragas.llms import llm_factory
 from ragas.metrics.collections import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
 from learnlens.config import API_KEY, APP_DIR, EMBEDDING_DIMENSION, EMBEDDING_MODEL, GENERATION_MODEL
 from learnlens.grounding import REFUSAL_MESSAGE, is_refusal_answer
-from learnlens.llm import embed_content, is_quota_error
+from learnlens.llm import embed_content, embedding_values, is_quota_error
 from learnlens.retrieval import retrieve_unified_sources
 from learnlens.text_utils import normalize_citation_text, write_json_file
 from learnlens.tutor import answer_unified_question
@@ -38,9 +43,7 @@ class FixedGeminiRagasEmbeddings(
             )
         )
 
-        return list(
-            result.embeddings[0].values
-        )
+        return embedding_values(result, 1)[0]
 
     async def aembed_text(
         self,
@@ -252,7 +255,7 @@ DEFAULT_EVALUATION_TESTSET = {
 }
 
 
-def load_evaluation_testset():
+def load_evaluation_testset() -> list[TestCase]:
     """
     Returns the list of test cases. Creates the default
     test set if the file is missing; raises ValueError with
@@ -297,7 +300,7 @@ def load_evaluation_testset():
             "non-empty \"test_cases\" list."
         )
 
-    cleaned_cases = []
+    cleaned_cases: list[TestCase] = []
 
     for number, case in enumerate(test_cases, start=1):
 
@@ -327,24 +330,24 @@ def load_evaluation_testset():
                 "reference_answer."
             )
 
-        cleaned_cases.append({
-            "id": str(case.get("id", f"case_{number}")),
-            "question": str(case["question"]).strip(),
-            "reference_answer": reference_answer,
-            "expected_source": str(
+        cleaned_cases.append(TestCase(
+            id=str(case.get("id", f"case_{number}")),
+            question=str(case["question"]).strip(),
+            reference_answer=reference_answer,
+            expected_source=str(
                 case.get("expected_source", "")
             ).strip(),
-            "should_refuse": should_refuse
-        })
+            should_refuse=should_refuse
+        ))
 
     return cleaned_cases
 
 
 def expected_source_matches(
-    expected_source,
-    retrieved_sources,
-    answer
-):
+    expected_source: str,
+    retrieved_sources: Sequence[Mapping[str, Any]],
+    answer: str,
+) -> tuple[bool, bool]:
     """
     Returns (in_retrieved, in_answer). "Slide 7" must not
     match "Slide 70", hence the digit look-ahead.
@@ -377,7 +380,7 @@ def expected_source_matches(
     return in_retrieved, in_answer
 
 
-def clean_metric_value(value):
+def clean_metric_value(value: Any) -> float | None:
 
     try:
         value = float(value)
@@ -507,7 +510,7 @@ QUICK_BENCHMARK_REFUSAL_CASES = 1
 BENCHMARK_CASE_DELAY_SECONDS = 5
 
 
-def select_quick_benchmark_cases(test_cases):
+def select_quick_benchmark_cases(test_cases: Sequence[TestCase]) -> list[TestCase]:
     """
     Quota-safe subset: first off-material (refusal) case +
     first 2 in-material cases. The refusal case runs first
@@ -528,7 +531,7 @@ def select_quick_benchmark_cases(test_cases):
     return refusal + in_material
 
 
-def skipped_benchmark_case(case):
+def skipped_benchmark_case(case: TestCase) -> BenchmarkResult:
 
     return {
         "id": case["id"],
@@ -551,9 +554,9 @@ def skipped_benchmark_case(case):
     }
 
 
-def summarize_benchmark(results):
+def summarize_benchmark(results: Sequence[BenchmarkResult]) -> dict[str, Any]:
 
-    summary = {}
+    summary: dict[str, Any] = {}
 
     # Only fully successful cases count towards scores, so a
     # quota-interrupted run is never shown as a valid result.
@@ -737,7 +740,7 @@ def save_benchmark_results(
     return report
 
 
-def load_saved_benchmark_report():
+def load_saved_benchmark_report() -> dict[str, Any] | None:
 
     if not os.path.exists(EVALUATION_RESULTS_JSON):
         return None
@@ -770,7 +773,7 @@ def load_saved_benchmark_report():
     return None
 
 
-def format_metric(value, as_percent=False):
+def format_metric(value: float | None, as_percent: bool = False) -> str:
 
     if value is None:
         return "—"

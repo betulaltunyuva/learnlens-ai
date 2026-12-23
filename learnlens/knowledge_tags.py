@@ -1,16 +1,20 @@
 """Knowledge tags (topic, subtopic, key concepts, prerequisites)."""
 
+from __future__ import annotations
+
+from typing import Any, Mapping
+
 import hashlib
 import json
 import os
 import streamlit as st
 from google.genai import types
 from learnlens.config import APP_DIR, GENERATION_MODEL
-from learnlens.llm import clean_json_response, generate_content
+from learnlens.llm import clean_json_response, generate_content, response_text
 from learnlens.text_utils import as_string_list, write_json_file
 
 
-def source_topic_tag(source):
+def source_topic_tag(source: object) -> str:
     """
     Topic metadata of a knowledge unit (knowledge tag or video
     segment topic), or "" if it has none.
@@ -42,7 +46,7 @@ KNOWLEDGE_TAGS_FILE = os.path.join(
 KNOWLEDGE_TAG_BATCH_SIZE = 8
 
 
-def knowledge_item_key(item):
+def knowledge_item_key(item: Mapping[str, Any]) -> str:
     """
     Cache key = hash of citation + text, so the same
     material re-uploaded later reuses its tags.
@@ -264,7 +268,7 @@ KNOWLEDGE UNITS:
             )
 
             data = json.loads(
-                clean_json_response(response.text)
+                clean_json_response(response_text(response))
             )
 
             if isinstance(data, dict):
