@@ -3,7 +3,7 @@
 import streamlit as st
 from learnlens.config import GENERATION_MODEL, TOP_K
 from learnlens.ingestion import collect_source_image_parts, extract_pdf_chunks
-from learnlens.llm import client, describe_api_error
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, client, describe_api_error, wrap_untrusted
 from learnlens.retrieval import create_embeddings, retrieve_chunks
 from learnlens.text_utils import create_file_signature
 from learnlens.ui.components import eyebrow_label, section_header, status_badges
@@ -210,9 +210,11 @@ IMPORTANT RULES:
 
 7. Do not invent page numbers or sources.
 
+{UNTRUSTED_CONTENT_RULE}
+
 RETRIEVED SOURCES:
 
-{context}
+{wrap_untrusted("material", context)}
 
 STUDENT QUESTION:
 

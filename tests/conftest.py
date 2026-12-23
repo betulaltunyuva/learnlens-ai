@@ -18,9 +18,11 @@ class FakeModels:
     def __init__(self, responses):
         self.responses = list(responses)
         self.prompts = []
+        self.configs = []
 
     def generate_content(self, model, contents, config=None):
         self.prompts.append(contents)
+        self.configs.append(config)
         return types.SimpleNamespace(text=self.responses.pop(0))
 
 

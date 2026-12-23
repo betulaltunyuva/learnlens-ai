@@ -4,7 +4,7 @@ import streamlit as st
 from google.genai import types
 from learnlens.config import GENERATION_MODEL
 from learnlens.ingestion import collect_source_image_parts
-from learnlens.llm import client
+from learnlens.llm import UNTRUSTED_CONTENT_RULE, client, wrap_untrusted
 from learnlens.retrieval import retrieve_chunks
 
 
@@ -136,9 +136,11 @@ RULES:
 
 6. If the information cannot be found, say so.
 
+{UNTRUSTED_CONTENT_RULE}
+
 RETRIEVED SLIDES:
 
-{context}
+{wrap_untrusted("material", context)}
 
 STUDENT QUESTION:
 
@@ -425,9 +427,11 @@ STRICT GROUNDING RULES:
 10. Videos must cite timestamps.
 11. If several sources support the answer, combine them.
 
+{UNTRUSTED_CONTENT_RULE}
+
 RETRIEVED MATERIAL:
 
-{context}
+{wrap_untrusted("material", context)}
 
 STUDENT QUESTION:
 

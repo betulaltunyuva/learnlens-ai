@@ -561,6 +561,11 @@ LearnLens-AI/
   page, slide or timestamp so every claim can be checked.
 - When the material does not contain the answer, it says so instead of guessing.
 - Assessment questions are verified against the source before they are shown.
+- Uploaded material and student answers are treated as untrusted data: prompts
+  wrap them in `<material>` / `<student_answer>` tags that the text cannot close
+  early, tell the model never to follow instructions inside them, and the
+  grader's rules live in a separate system instruction (an answer that asks to
+  be marked correct is graded as incorrect).
 - Learner-model rules are simple and documented; misconceptions are shown only
   from the student's own wrong answers, never invented.
 - Simulated results are labelled as simulated; no real-student outcomes are
