@@ -287,8 +287,9 @@ multi-user accounts.
   reproducible option.
 - Refusal detection is phrase-based: a refusal worded completely differently
   would not be recognized.
-- RAGAS uses the same Gemini model family as judge (possible self-evaluation bias);
-  RAGAS scores can vary between runs.
+- The RAGAS judge is a separate Gemini model (`LEARNLENS_JUDGE_MODEL`), checked by
+  a calibration step; lite judges proved unreliable for faithfulness and the
+  free tier's judge quota is small, so large full runs need a paid tier.
 - The personalization benchmark is simulated; there is no real-student study.
 - Assessment questions are text-only; questions that would need a figure are
   rejected rather than shown with the figure.

@@ -844,7 +844,14 @@ def render():
                         "Source Match": yes_no_mark(
                             case_result.get("source_match")
                         ),
-                        "Error": case_result.get("error", "")
+                        "Error": (
+                            case_result.get("error")
+                            or (
+                                "RAGAS: " + case_result["ragas_error"]
+                                if case_result.get("ragas_error")
+                                else ""
+                            )
+                        )
                     })
 
                 st.dataframe(

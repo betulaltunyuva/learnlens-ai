@@ -17,7 +17,7 @@ from openai import AsyncOpenAI
 from ragas.embeddings.base import BaseRagasEmbedding
 from ragas.llms import llm_factory
 from ragas.metrics.collections import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
-from learnlens.config import API_KEY, APP_DIR, EMBEDDING_DIMENSION, EMBEDDING_MODEL, GENERATION_MODEL
+from learnlens.config import API_KEY, APP_DIR, EMBEDDING_DIMENSION, EMBEDDING_MODEL, GENERATION_MODEL, JUDGE_MAX_TOKENS, JUDGE_MODEL
 from learnlens.grounding import REFUSAL_MESSAGE, is_refusal_answer
 from learnlens.llm import embed_content, embedding_values, is_quota_error
 from learnlens.retrieval import retrieve_unified_sources
@@ -56,12 +56,13 @@ class FixedGeminiRagasEmbeddings(
             text
         )
 
-def run_ragas_evaluation(
-    question,
-    answer,
-    retrieved_contexts,
-    reference_answer
-):
+def judge_llm():
+    """
+    The RAGAS judge (JUDGE_MODEL) through Gemini's OpenAI-compatible
+    endpoint. max_tokens matters: with RAGAS 0.4.4's default budget the
+    judge's structured output is cut off and faithfulness comes back as 0
+    even for faithful answers. temperature=0 reduces run-to-run noise.
+    """
 
     ragas_client = AsyncOpenAI(
         api_key=API_KEY,
@@ -71,11 +72,23 @@ def run_ragas_evaluation(
         )
     )
 
-    evaluator_llm = llm_factory(
-        GENERATION_MODEL,
+    return llm_factory(
+        JUDGE_MODEL,
         provider="openai",
-        client=ragas_client
+        client=ragas_client,
+        max_tokens=JUDGE_MAX_TOKENS,
+        temperature=0
     )
+
+
+def run_ragas_evaluation(
+    question,
+    answer,
+    retrieved_contexts,
+    reference_answer
+):
+
+    evaluator_llm = judge_llm()
 
     evaluator_embeddings = (
         FixedGeminiRagasEmbeddings()
@@ -255,24 +268,29 @@ DEFAULT_EVALUATION_TESTSET = {
 }
 
 
-def load_evaluation_testset() -> list[TestCase]:
+def load_evaluation_testset(path: str | None = None) -> list[TestCase]:
     """
-    Returns the list of test cases. Creates the default
-    test set if the file is missing; raises ValueError with
-    a readable message if the file is malformed.
+    Returns the list of test cases of the app's test set (or of
+    another test-set file). Creates the default test set if the
+    app's file is missing; raises ValueError with a readable
+    message if the file is malformed.
     """
 
-    if not os.path.exists(EVALUATION_TESTSET_FILE):
+    if path is None:
 
-        write_json_file(
-            EVALUATION_TESTSET_FILE,
-            DEFAULT_EVALUATION_TESTSET
-        )
+        path = EVALUATION_TESTSET_FILE
+
+        if not os.path.exists(path):
+
+            write_json_file(
+                path,
+                DEFAULT_EVALUATION_TESTSET
+            )
 
     try:
 
         with open(
-            EVALUATION_TESTSET_FILE,
+            path,
             "r",
             encoding="utf-8"
         ) as file:
@@ -422,7 +440,8 @@ def run_benchmark_case(
         "context_recall": None,
         "retrieved_citations": [],
         "answer": "",
-        "error": ""
+        "error": "",
+        "ragas_error": ""
     }
 
     try:
@@ -476,24 +495,38 @@ def run_benchmark_case(
                 in_retrieved or in_answer
             )
 
+        # The answer, refusal and source checks are kept even if
+        # RAGAS scoring fails (e.g. judge model unavailable); only a
+        # quota error stops the benchmark.
+        result["status"] = "ok"
+
         if not case["should_refuse"]:
 
-            scores = run_ragas_evaluation(
-                case["question"],
-                answer,
-                [
-                    source["text"]
-                    for source in retrieved_sources
-                ],
-                case["reference_answer"]
-            )
+            try:
 
-            for key in RAGAS_METRIC_KEYS:
-                result[key] = clean_metric_value(
-                    scores.get(key)
+                scores = run_ragas_evaluation(
+                    case["question"],
+                    answer,
+                    [
+                        source["text"]
+                        for source in retrieved_sources
+                    ],
+                    case["reference_answer"]
                 )
 
-        result["status"] = "ok"
+            except Exception as ragas_error:
+
+                if is_quota_error(ragas_error):
+                    raise
+
+                result["ragas_error"] = str(ragas_error)[:300]
+
+            else:
+
+                for key in RAGAS_METRIC_KEYS:
+                    result[key] = clean_metric_value(
+                        scores.get(key)
+                    )
 
     except Exception as e:
 
@@ -550,7 +583,8 @@ def skipped_benchmark_case(case: TestCase) -> BenchmarkResult:
         "context_recall": None,
         "retrieved_citations": [],
         "answer": "",
-        "error": "Not run: Gemini API quota reached."
+        "error": "Not run: Gemini API quota reached.",
+        "ragas_error": ""
     }
 
 
@@ -666,6 +700,7 @@ def save_benchmark_results(
         "source_scope": scope,
         "benchmark_mode": benchmark_mode,
         "generation_model": GENERATION_MODEL,
+        "judge_model": JUDGE_MODEL,
         "run_status": summary.get("run_status"),
         "successful_cases": summary.get("successful_cases"),
         "failed_cases": summary.get("failed_cases"),
@@ -704,7 +739,8 @@ def save_benchmark_results(
         "context_precision",
         "context_recall",
         "retrieved_citations",
-        "error"
+        "error",
+        "ragas_error"
     ]
 
     # utf-8-sig keeps Turkish characters readable in Excel.
@@ -782,3 +818,136 @@ def format_metric(value: float | None, as_percent: bool = False) -> str:
         return f"{value * 100:.0f}%"
 
     return f"{value:.3f}"
+
+
+# ---------------------------------------------------
+# RETRIEVAL METRICS AND REPEATED RUNS
+# ---------------------------------------------------
+
+def source_rank(
+    expected_source: str,
+    retrieved_sources: Sequence[Mapping[str, Any]],
+) -> int | None:
+    """1-based rank of the first retrieved source matching expected_source."""
+
+    for rank, source in enumerate(retrieved_sources, start=1):
+
+        if expected_source_matches(expected_source, [source], "")[0]:
+            return rank
+
+    return None
+
+
+def retrieval_metrics(
+    ranks: Sequence[int | None],
+    k_values: Sequence[int] = (1, 3, 6),
+) -> dict[str, Any]:
+    """Hit rate @k and mean reciprocal rank over cases with an expected source."""
+
+    total = len(ranks)
+
+    metrics: dict[str, Any] = {"cases": total}
+
+    for k in k_values:
+        metrics[f"hit@{k}"] = (
+            round(sum(1 for r in ranks if r is not None and r <= k) / total, 4)
+            if total else None
+        )
+
+    metrics["mrr"] = (
+        round(sum(1 / r for r in ranks if r is not None) / total, 4)
+        if total else None
+    )
+
+    return metrics
+
+
+def aggregate_runs(
+    run_summaries: Sequence[Mapping[str, Any]],
+    keys: Sequence[str],
+) -> dict[str, dict[str, float | int | None]]:
+    """Mean, standard deviation and number of runs per metric."""
+
+    aggregated: dict[str, dict[str, float | int | None]] = {}
+
+    for key in keys:
+
+        values = [
+            float(summary[key])
+            for summary in run_summaries
+            if summary.get(key) is not None
+        ]
+
+        if not values:
+            aggregated[key] = {"mean": None, "std": None, "runs": 0}
+            continue
+
+        mean = sum(values) / len(values)
+        variance = (
+            sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+            if len(values) > 1 else 0.0
+        )
+
+        aggregated[key] = {
+            "mean": round(mean, 4),
+            "std": round(math.sqrt(variance), 4),
+            "runs": len(values),
+        }
+
+    return aggregated
+
+
+# ---------------------------------------------------
+# JUDGE CALIBRATION
+# ---------------------------------------------------
+
+CALIBRATION_QUESTION = "What does k-means minimize?"
+CALIBRATION_CONTEXT = [
+    "Goal: for a given number of clusters K, find the partition that "
+    "minimizes the total within-cluster sum of squared errors (SSE)."
+]
+CALIBRATION_ANSWERS = {
+    "faithful": "k-means minimizes the total within-cluster sum of squared errors (SSE).",
+    "hallucinated": "k-means maximizes the margin between clusters using support vectors.",
+}
+CALIBRATION_MIN_SEPARATION = 0.5
+
+
+def judge_faithfulness(question: str, answer: str, contexts: list[str]) -> float:
+
+    result = Faithfulness(llm=judge_llm()).score(
+        user_input=question,
+        response=answer,
+        retrieved_contexts=contexts
+    )
+
+    return float(result.value)
+
+
+def calibrate_judge(repeats: int = 3) -> dict[str, Any]:
+    """
+    Scores a known-faithful and a known-hallucinated answer several times.
+    A judge that cannot separate them (mean difference below
+    CALIBRATION_MIN_SEPARATION) makes faithfulness numbers untrustworthy.
+    """
+
+    scores: dict[str, list[float]] = {}
+
+    for label, answer in CALIBRATION_ANSWERS.items():
+        scores[label] = [
+            judge_faithfulness(CALIBRATION_QUESTION, answer, CALIBRATION_CONTEXT)
+            for _ in range(repeats)
+        ]
+
+    def mean(values: list[float]) -> float:
+        return sum(values) / len(values)
+
+    separation = mean(scores["faithful"]) - mean(scores["hallucinated"])
+
+    return {
+        "judge_model": JUDGE_MODEL,
+        "faithful": [round(v, 3) for v in scores["faithful"]],
+        "hallucinated": [round(v, 3) for v in scores["hallucinated"]],
+        "separation": round(separation, 3),
+        "reliable": separation >= CALIBRATION_MIN_SEPARATION,
+    }

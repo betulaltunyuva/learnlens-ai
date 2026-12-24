@@ -173,89 +173,64 @@ def retrieve_chunks(
 # UNIFIED MULTIMODAL KNOWLEDGE BASE
 # ---------------------------------------------------
 
+def make_knowledge_units(
+    pdf: tuple[Sequence[dict[str, Any]], np.ndarray] | None = None,
+    slides: tuple[Sequence[dict[str, Any]], np.ndarray] | None = None,
+    video: tuple[Sequence[dict[str, Any]], np.ndarray] | None = None,
+) -> tuple[list[KnowledgeUnit], np.ndarray | None]:
+    """
+    One knowledge base from (chunks, vectors) pairs per modality, each unit
+    with its source type and fixed citation. Used by the app and the
+    command-line evaluation (scripts/run_eval.py).
+    """
+
+    citation_of = {
+        "pdf": lambda unit: f"[{unit['file']}, Page {unit['page']}]",
+        "slide": lambda unit: f"[{unit['file']}, Slide {unit['slide']}]",
+        "video": lambda unit: f"[{unit['file']}, {unit['start']} - {unit['end']}]",
+    }
+
+    items: list[KnowledgeUnit] = []
+    vectors: list[np.ndarray] = []
+
+    for source_type, pair in (("pdf", pdf), ("slide", slides), ("video", video)):
+
+        if pair is None:
+            continue
+
+        for chunk, vector in zip(*pair):
+
+            item = dict(chunk)
+            item["source_type"] = source_type
+            item["citation"] = citation_of[source_type](item)
+
+            items.append(item)  # type: ignore[arg-type]
+            vectors.append(vector)
+
+    if not items:
+        return [], None
+
+    return items, np.array(vectors, dtype=np.float32)
+
+
 def build_unified_knowledge_base():
+    """The knowledge base of this session's uploads, with cached tags."""
 
-    items = []
-    vectors = []
+    def pair(chunks_key, vectors_key):
 
-    # -----------------------------
-    # PDF SOURCES
-    # -----------------------------
-
-    if (
-        "chunks" in st.session_state
-        and "embeddings" in st.session_state
-    ):
-
-        for chunk, vector in zip(
-            st.session_state.chunks,
-            st.session_state.embeddings
-        ):
-
-            item = chunk.copy()
-
-            item["source_type"] = "pdf"
-
-            item["citation"] = (
-                f"[{item['file']}, "
-                f"Page {item['page']}]"
+        if chunks_key in st.session_state and vectors_key in st.session_state:
+            return (
+                st.session_state[chunks_key],
+                st.session_state[vectors_key]
             )
 
-            items.append(item)
-            vectors.append(vector)
+        return None
 
-    # -----------------------------
-    # SLIDE SOURCES
-    # -----------------------------
-
-    if (
-        "slide_chunks" in st.session_state
-        and "slide_embeddings" in st.session_state
-    ):
-
-        for slide, vector in zip(
-            st.session_state.slide_chunks,
-            st.session_state.slide_embeddings
-        ):
-
-            item = slide.copy()
-
-            item["source_type"] = "slide"
-
-            item["citation"] = (
-                f"[{item['file']}, "
-                f"Slide {item['slide']}]"
-            )
-
-            items.append(item)
-            vectors.append(vector)
-
-    # -----------------------------
-    # VIDEO SOURCES
-    # -----------------------------
-
-    if (
-        "video_chunks" in st.session_state
-        and "video_embeddings" in st.session_state
-    ):
-
-        for video_chunk, vector in zip(
-            st.session_state.video_chunks,
-            st.session_state.video_embeddings
-        ):
-
-            item = video_chunk.copy()
-
-            item["source_type"] = "video"
-
-            item["citation"] = (
-                f"[{item['file']}, "
-                f"{item['start']} - "
-                f"{item['end']}]"
-            )
-
-            items.append(item)
-            vectors.append(vector)
+    items, vectors = make_knowledge_units(
+        pdf=pair("chunks", "embeddings"),
+        slides=pair("slide_chunks", "slide_embeddings"),
+        video=pair("video_chunks", "video_embeddings")
+    )
 
     if not items:
         return [], None
@@ -263,11 +238,6 @@ def build_unified_knowledge_base():
     # Attach cached topic / subtopic / key concept /
     # prerequisite tags (no API call here).
     apply_knowledge_tags(items)
-
-    vectors = np.array(
-        vectors,
-        dtype=np.float32
-    )
 
     return items, vectors
 

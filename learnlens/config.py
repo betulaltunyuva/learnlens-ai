@@ -13,6 +13,11 @@ GENERATION_MODEL = "gemini-3.5-flash-lite"
 EMBEDDING_MODEL = "gemini-embedding-2"
 EMBEDDING_DIMENSION = 768
 
+# RAGAS judge. A different model than the one that writes the answers, to
+# reduce self-evaluation bias; override with LEARNLENS_JUDGE_MODEL.
+JUDGE_MODEL = os.getenv("LEARNLENS_JUDGE_MODEL", "gemini-3-flash-preview")
+JUDGE_MAX_TOKENS = 8192
+
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
 TOP_K = 4

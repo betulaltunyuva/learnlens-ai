@@ -384,6 +384,49 @@ above is Turkish; the sample material and the demo video are English. The fixed
 refusal sentence is Turkish (*"This information was not found in the uploaded
 course material."*); English refusal phrasings are recognised as well.
 
+### Evaluation at scale (command line)
+
+[`scripts/run_eval.py`](scripts/run_eval.py) evaluates without the UI, on a
+folder of material and a test set — by default the English sample material and
+[`evaluation_testset_extended.json`](sample_materials/evaluation_testset_extended.json)
+(33 cases: 17 slide, 5 PDF and 5 video questions, and 6 off-material questions,
+two of them clustering topics the material does *not* cover — DBSCAN and the
+silhouette coefficient — to test that the tutor refuses instead of answering
+from general knowledge).
+
+```bash
+python scripts/run_eval.py --mode retrieval            # embeddings only, cheap
+python scripts/run_eval.py --mode full --limit 8 --runs 2
+```
+
+- **retrieval** — is the expected source among the retrieved units? hit@1/3/6
+  and mean reciprocal rank.
+- **full** — answers every case, checks refusals and sources, scores RAGAS with
+  a **separate judge model** (`LEARNLENS_JUDGE_MODEL`, default
+  `gemini-3-flash-preview`; answers come from `gemini-3.5-flash-lite`), repeats
+  `--runs` times and reports mean ± std per metric.
+- **Judge calibration** — before a full run the judge scores a known-faithful and
+  a known-hallucinated answer three times; if it cannot tell them apart the
+  report says the faithfulness numbers are not trustworthy.
+- The **Evaluation** GitHub workflow runs the same script on demand (Actions →
+  Evaluation → Run workflow) with the repository secret `GEMINI_API_KEY` and
+  attaches the report.
+
+**Results (24 Dec 2026).** Retrieval on all 27 in-material cases: **hit@1 93 %,
+hit@3 100 %, MRR 0.963** ([report](results/eval_retrieval_2026-12-24.md)). The
+two cases not ranked first had a closely related source on top (slide 8 before
+PDF page 2 for k-means and outliers; slide 6 before the video for single
+linkage).
+
+What the full run showed, honestly: on the free API tier the stronger judge's
+daily quota ran out after a few RAGAS calls, and the calibration exposed that
+the available lite judges are not reliable for faithfulness — scoring the same
+faithful answer three times gave 1.0 / 0.0 / 0.0 (the hallucinated answer got
+0.0 every time). It also exposed a real bug: with RAGAS 0.4.4's default output
+budget the judge's structured answer was cut off and faithfulness was **0 for
+every answer**; the judge now gets `max_tokens=8192` and `temperature=0`. Full
+RAGAS numbers at this scale therefore need a paid tier or a stronger judge.
+
 ## RAGAS metrics
 
 | Metric | Question it answers |
@@ -393,9 +436,12 @@ course material."*); English refusal phrasings are recognised as well.
 | **Context Precision** | Are the retrieved units relevant (and ranked well) for the reference answer? |
 | **Context Recall** | Does the retrieved context contain what the reference answer needs? |
 
-RAGAS 0.4.4 uses Gemini as judge through Gemini's OpenAI-compatible endpoint
-(the `openai` Python client, no OpenAI account), and a fixed 768-dimensional Gemini
-embedding wrapper so that dimensions always match.
+RAGAS 0.4.4 uses a Gemini judge model (`LEARNLENS_JUDGE_MODEL`, different from
+the answering model) through Gemini's OpenAI-compatible endpoint (the `openai`
+Python client, no OpenAI account), and a fixed 768-dimensional Gemini embedding
+wrapper so that dimensions always match. A RAGAS failure (e.g. the judge is
+unavailable) no longer discards a case: its answer, refusal and source checks
+are kept and the error is recorded as `ragas_error`.
 
 ## Known limitations
 
@@ -411,8 +457,10 @@ embedding wrapper so that dimensions always match.
   assumes the deck is uploaded as `Kümeleme.pptx`, which is not redistributed
   here. The English sample set in `sample_materials/` can be run instead (see
   *Try it with the included sample material*).
-- RAGAS uses the same model family as the tutor as its judge (possible
-  self-evaluation bias); scores vary between runs.
+- The RAGAS judge is a different Gemini model than the tutor, but still the
+  same provider (some self-evaluation bias may remain); scores vary between
+  runs, and lite judges are unreliable for faithfulness (see *Evaluation at
+  scale*).
 - Refusal detection is phrase-based (deterministic, no extra LLM call).
 - Assessment questions are text-only: questions that would need a figure are
   rejected instead of displayed with the figure.
@@ -428,7 +476,8 @@ embedding wrapper so that dimensions always match.
 - **Python 3.10+**, **Streamlit** (UI)
 - **Google Gemini** via the `google-genai` SDK
   - `gemini-3.5-flash-lite` — answers, question generation and verification,
-    grading, video segmentation, knowledge tagging, RAGAS judge
+    grading, video segmentation, knowledge tagging
+  - `gemini-3-flash-preview` — RAGAS judge (configurable)
   - `gemini-embedding-2` (768-d) — retrieval embeddings
   - Gemini Files API — video upload and understanding
   - Gemini OpenAI-compatible endpoint — RAGAS judge via the `openai` client
@@ -571,6 +620,8 @@ LearnLens-AI/
 ├── requirements-dev.txt     # pytest, ruff, mypy
 ├── requirements.lock        # Exact tested versions (CI installs these)
 ├── scripts/make_lock.py     # Regenerates requirements.lock
+├── scripts/run_eval.py      # Command-line evaluation (retrieval / full, repeated runs)
+├── .github/workflows/eval.yml # On-demand evaluation against the real API
 ├── LICENSE                  # MIT
 ├── README.md
 ├── SUBMISSION.md            # Devpost-ready project summary
