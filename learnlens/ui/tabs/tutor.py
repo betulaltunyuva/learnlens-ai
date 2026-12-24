@@ -2,6 +2,8 @@
 
 import numpy as np
 import streamlit as st
+from learnlens.citations import link_citations
+from learnlens.ui.source_preview import render_source_cards
 from learnlens.grounding import is_refusal_answer
 from learnlens.knowledge_tags import KNOWLEDGE_TAG_BATCH_SIZE, auto_tag_knowledge_items, source_topic_tag, tag_knowledge_items
 from learnlens.learner_model import record_conversation_mastery
@@ -272,11 +274,20 @@ def render():
 
                         else:
 
+                            linked_answer, cited_sources = link_citations(
+                                answer,
+                                "tutor"
+                            )
+
                             with st.container(key="card_tutor_answer"):
 
                                 eyebrow_label("Answer")
 
-                                st.write(answer)
+                                st.markdown(linked_answer)
+
+                            # Click a citation above to jump to its card.
+                            if cited_sources:
+                                render_source_cards(cited_sources, "tutor")
 
                         # ---------------------------
                         # KNOWLEDGE TAGS FOR THE USED
@@ -358,7 +369,7 @@ def render():
                         # SOURCES
                         # ---------------------------
 
-                        eyebrow_label("Sources used")
+                        eyebrow_label("Retrieved sources")
 
                         st.caption(
                             " · ".join(

@@ -227,5 +227,23 @@ button[data-testid="stBaseButton-primary"]:hover {
 }
 [data-testid="stSidebar"] [data-testid="stMetric"] { padding: 8px 10px; }
 [data-testid="stSidebar"] [data-testid="stMetricValue"] { font-size: 1.1rem; }
+
+/* Clickable citations: chips that jump to the source cards */
+[class*="st-key-card_"] a[href^="#ll-"] {
+    text-decoration: none;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(79, 70, 229, 0.09);
+    color: #4338CA;
+    white-space: nowrap;
+}
+[class*="st-key-card_"] a[href^="#ll-"]:hover {
+    background: rgba(79, 70, 229, 0.18);
+}
+/* Keep a jumped-to card clear of the fixed top bar */
+span[id^="ll-"][id*="-source-"] {
+    display: block;
+    scroll-margin-top: 80px;
+}
 </style>
 """

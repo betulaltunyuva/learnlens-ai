@@ -2,6 +2,8 @@
 
 import hashlib
 import streamlit as st
+from learnlens.citations import link_citations
+from learnlens.ui.source_preview import render_source_cards
 from learnlens.ingestion import extract_pptx_slides
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import create_embeddings
@@ -210,15 +212,21 @@ def render():
                                 slide_embeddings
                             )
 
+                        linked_answer, cited_sources = link_citations(
+                            slide_answer,
+                            "slides"
+                        )
+
                         with st.container(key="card_slide_answer"):
 
                             eyebrow_label("Answer")
 
-                            st.write(
-                                slide_answer
-                            )
+                            st.markdown(linked_answer)
 
-                        eyebrow_label("Sources used")
+                        if cited_sources:
+                            render_source_cards(cited_sources, "slides")
+
+                        eyebrow_label("Retrieved sources")
 
                         st.caption(
                             " · ".join(

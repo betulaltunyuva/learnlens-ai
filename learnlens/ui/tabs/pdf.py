@@ -1,6 +1,8 @@
 """PDF RAG tab."""
 
 import streamlit as st
+from learnlens.citations import link_citations
+from learnlens.ui.source_preview import render_source_cards
 from learnlens.ingestion import extract_pdf_chunks
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import create_embeddings
@@ -173,9 +175,17 @@ def render():
 
                             eyebrow_label("Answer")
 
-                            st.write(answer_text)
+                            linked_answer, cited_sources = link_citations(
+                                answer_text,
+                                "pdf"
+                            )
 
-                        eyebrow_label("Sources used")
+                            st.markdown(linked_answer)
+
+                        if cited_sources:
+                            render_source_cards(cited_sources, "pdf")
+
+                        eyebrow_label("Retrieved sources")
 
                         st.caption(
                             " · ".join(

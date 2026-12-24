@@ -56,7 +56,9 @@ LearnLens AI turns a student's own material into one searchable multimodal
 knowledge base and builds a tutor around it:
 
 - **Grounded answers** with exact citations — `[file.pdf, Page 3]`,
-  `[deck.pptx, Slide 7]`, `[lecture.mp4, 02:10 - 03:05]`.
+  `[deck.pptx, Slide 7]`, `[lecture.mp4, 02:10 - 03:05]` — that are
+  **clickable**: each one jumps to a preview of that PDF page, slide or video
+  moment.
 - **Honest refusal** when the material does not contain the answer:
   *"Bu bilgi yüklenen ders materyallerinde bulunamadı."*
 - **Adaptive, verified assessments** (MCQ, short answer, numerical) whose
@@ -111,6 +113,12 @@ knowledge base and builds a tutor around it:
   <tr>
     <td align="center"><b>🧩 EMA learner model & 🧠 Likely Misconceptions</b> — built only from the student's own wrong answers, with source citation</td>
     <td align="center"><b>🧪 Evaluation</b> — question repetition rate and the clearly labelled synthetic personalization benchmark</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshots/clickable-citations.png" width="520" alt="Tutor answer whose citations are clickable chips, followed by preview cards of the cited slide, PDF page and video moment"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>🔗 Clickable citations</b> — every citation in an answer jumps to a card with the rendered PDF page, the slide's text and images, or the lecture video starting at the cited timestamp</td>
   </tr>
 </table>
 
@@ -200,8 +208,12 @@ provider.
    slide) and strict rules: answer only from the material, keep the exact
    citation for every important claim, and otherwise reply
    *"Bu bilgi yüklenen ders materyallerinde bulunamadı."*
-4. The UI shows the answer, the sources used (with similarity scores and topic),
-   and marks refusals explicitly. Refusal detection is deterministic and ignores
+4. The UI shows the answer with **clickable citations** (`learnlens/citations.py`
+   parses them, including grouped ones like `[deck.pptx, Slide 2, Slide 5;
+   notes.pdf, Page 1]`): a click scrolls to a preview card of the cited source —
+   the PDF page rendered with PyMuPDF, the slide's text and images, or the video
+   player starting at the cited second. Below come the retrieved sources (with
+   similarity scores and topic); refusals are marked explicitly. Refusal detection is deterministic and ignores
    case, Turkish character variants, Markdown and punctuation.
 
 ## Adaptive assessment approach
@@ -625,6 +637,7 @@ LearnLens-AI/
 │   ├── retrieval.py         # Embeddings, unified knowledge base, cosine retrieval
 │   ├── knowledge_tags.py    # Topic / subtopic / concept / prerequisite tags (cached)
 │   ├── tutor.py             # Grounded answers with citations
+│   ├── citations.py         # Parses citations and turns them into links
 │   ├── prompts.py           # Shared grounding / citation / language / safety rules
 │   ├── grounding.py         # Refusal detection, hidden-visual checks
 │   ├── assessment.py        # Adaptive, verified questions and grading
@@ -632,7 +645,8 @@ LearnLens-AI/
 │   ├── learner_state.py     # Persistence of learner_state.json
 │   ├── evaluation.py        # RAGAS, benchmark, reports
 │   ├── text_utils.py        # Small text / hashing / JSON helpers
-│   └── ui/                  # Streamlit UI: theme, components, sidebar
+│   └── ui/                  # Streamlit UI: theme, components, sidebar,
+│                            #   source_preview (cards for cited sources)
 │       └── tabs/            # One module per tab, each with render()
 ├── .streamlit/config.toml   # UI theme (colors, font)
 ├── requirements.txt         # Python dependencies

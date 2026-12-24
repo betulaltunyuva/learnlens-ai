@@ -69,6 +69,9 @@ its units from the knowledge base.
   punctuation and line breaks are normalized before matching a small set of
   Turkish/English refusal phrases. No extra LLM call.
 - Personalization instructions explicitly may not add unsupported facts.
+- Citations in answers are clickable (Unified Tutor, PDF and Slide tabs): each
+  one scrolls to a preview card of the cited PDF page (rendered), slide (text and
+  images) or video moment (player starts at the cited timestamp).
 - Answers are written in the language of the student's question, also when the
   material is in another language; only the refusal sentence stays verbatim.
 
