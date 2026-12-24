@@ -99,3 +99,39 @@ def test_embedding_count_mismatch_is_an_error():
         llm.embedding_values(good, 2)
     with pytest.raises(ValueError):
         llm.embedding_values(types.SimpleNamespace(embeddings=None), 1)
+
+
+def budget_script():
+    """Runs inside AppTest: four model calls against a budget of 3."""
+    import types as pytypes
+
+    import streamlit as st
+
+    import learnlens.llm as llm
+
+    llm.client = pytypes.SimpleNamespace(models=pytypes.SimpleNamespace(
+        generate_content=lambda **kwargs: pytypes.SimpleNamespace(text="ok")))
+    outcomes = []
+    for _ in range(4):
+        try:
+            llm.generate_content(model="m", contents="hi")
+            outcomes.append("ok")
+        except llm.CallBudgetExceeded:
+            outcomes.append("blocked")
+    st.write(f"{outcomes} used={st.session_state.model_calls_used}")
+
+
+def test_session_call_budget_blocks_requests_past_the_limit(monkeypatch):
+    monkeypatch.setattr(config, "MAX_CALLS_PER_SESSION", 3)
+    monkeypatch.setattr(llm, "client", llm.client)  # restored after the test
+    at = AppTest.from_function(budget_script).run()
+    assert not at.exception
+    assert at.markdown[0].value == "['ok', 'ok', 'ok', 'blocked'] used=3"
+
+
+def test_no_budget_by_default_and_outside_the_app(monkeypatch):
+    monkeypatch.setattr(config, "MAX_CALLS_PER_SESSION", 3)
+    for _ in range(5):
+        llm.charge_call_budget()  # no Streamlit session: never blocks
+    monkeypatch.setattr(config, "MAX_CALLS_PER_SESSION", 0)
+    llm.charge_call_budget(weight=1000)

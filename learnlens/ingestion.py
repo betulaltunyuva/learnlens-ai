@@ -19,7 +19,7 @@ from io import BytesIO
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from learnlens.config import CHUNK_OVERLAP, CHUNK_SIZE, GENERATION_MODEL
-from learnlens.llm import clean_json_response, client, generate_content, response_text
+from learnlens.llm import charge_call_budget, clean_json_response, client, generate_content, response_text
 from learnlens.text_utils import split_text
 
 logger = logging.getLogger(__name__)
@@ -383,6 +383,9 @@ def release_video_file() -> None:
         delete_gemini_file(file_ref.get("name"))
 
 
+VIDEO_UPLOAD_CALL_WEIGHT = 3
+
+
 def upload_video_to_gemini(uploaded_video):
     """
     Uploads a video to Gemini Files API.
@@ -403,6 +406,9 @@ def upload_video_to_gemini(uploaded_video):
 
     # A different video replaces the old upload.
     release_video_file()
+
+    # Upload + processing costs more quota than a single request.
+    charge_call_budget(VIDEO_UPLOAD_CALL_WEIGHT)
 
     suffix = os.path.splitext(
         uploaded_video.name

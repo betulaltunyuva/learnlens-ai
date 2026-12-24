@@ -19,6 +19,7 @@ import httpx
 from google import genai
 from google.genai import types
 
+from learnlens import config
 from learnlens.config import API_KEY
 
 logger = logging.getLogger(__name__)
@@ -121,6 +122,46 @@ def describe_api_error(error: BaseException) -> str:
 
 
 # ---------------------------------------------------
+# PER-SESSION CALL BUDGET (public demo)
+# ---------------------------------------------------
+
+class CallBudgetExceeded(RuntimeError):
+    """Raised when a session used up LEARNLENS_MAX_CALLS_PER_SESSION."""
+
+
+def charge_call_budget(weight: int = 1) -> None:
+    """
+    Counts AI requests per browser session and refuses new ones past
+    the limit, so one visitor of a public demo cannot use up the
+    owner's API quota. No limit by default, and none outside a running
+    Streamlit app (command-line evaluation, tests).
+    """
+
+    limit = config.MAX_CALLS_PER_SESSION
+
+    if limit <= 0:
+        return
+
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+    if get_script_run_ctx() is None:
+        return
+
+    import streamlit as st
+
+    used = int(st.session_state.get("model_calls_used", 0))
+
+    if used + weight > limit:
+        raise CallBudgetExceeded(
+            f"This demo allows {limit} AI requests per session and they "
+            "have been used. Run LearnLens locally with your own Gemini "
+            "key for unlimited use."
+        )
+
+    st.session_state["model_calls_used"] = used + weight
+
+
+# ---------------------------------------------------
 # MODEL CALLS
 # ---------------------------------------------------
 
@@ -139,6 +180,8 @@ def call_with_retries(
         raise RuntimeError(
             "Gemini API key is not configured (GEMINI_API_KEY)."
         )
+
+    charge_call_budget()
 
     for attempt in range(1, max_attempts + 1):
 

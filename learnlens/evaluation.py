@@ -19,7 +19,7 @@ from ragas.llms import llm_factory
 from ragas.metrics.collections import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
 from learnlens.config import API_KEY, APP_DIR, EMBEDDING_DIMENSION, EMBEDDING_MODEL, GENERATION_MODEL, JUDGE_MAX_TOKENS, JUDGE_MODEL
 from learnlens.grounding import REFUSAL_MESSAGE, is_refusal_answer
-from learnlens.llm import embed_content, embedding_values, is_quota_error
+from learnlens.llm import charge_call_budget, embed_content, embedding_values, is_quota_error
 from learnlens.retrieval import retrieve_unified_sources
 from learnlens.text_utils import normalize_citation_text, write_json_file
 from learnlens.tutor import answer_unified_question
@@ -56,6 +56,9 @@ class FixedGeminiRagasEmbeddings(
             text
         )
 
+RAGAS_CALL_WEIGHT = 10
+
+
 def judge_llm():
     """
     The RAGAS judge (JUDGE_MODEL) through Gemini's OpenAI-compatible
@@ -87,6 +90,9 @@ def run_ragas_evaluation(
     retrieved_contexts,
     reference_answer
 ):
+
+    # RAGAS sends many judge requests (outside the call wrapper).
+    charge_call_budget(RAGAS_CALL_WEIGHT)
 
     evaluator_llm = judge_llm()
 

@@ -548,6 +548,36 @@ The app opens at http://localhost:8501. Local files created while running
 (all git-ignored): `learner_state.json`, `knowledge_tags.json`,
 `evaluation_results.json`, `evaluation_results.csv`.
 
+## Deploy a live demo (Streamlit Community Cloud)
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with the GitHub
+   account that owns this repository.
+2. **Create app → Deploy a public app from GitHub**: repository
+   `betulaltunyuva/learnlens-ai`, branch `main`, main file `app.py`.
+3. **Advanced settings**: Python **3.10** (the version the lockfile is tested
+   with) and these **Secrets**:
+
+   ```toml
+   GEMINI_API_KEY = "your-key"
+   LEARNLENS_MULTI_USER = "1"
+   LEARNLENS_MAX_CALLS_PER_SESSION = "40"
+   ```
+
+   Root-level secrets are exposed as environment variables, which is how
+   LearnLens reads them.
+4. **Deploy**, then put the app link in this README and on Devpost.
+
+Things to know about a public demo:
+
+- Every visitor uses **your** Gemini quota. `LEARNLENS_MAX_CALLS_PER_SESSION`
+  caps AI requests per browser session (a video upload counts 3, a RAGAS
+  evaluation 10) and the sidebar shows how many are left; a separate API key for
+  the demo keeps your own quota apart.
+- `LEARNLENS_MULTI_USER=1` gives every visitor an own learner id in the URL, so
+  visitors never see or overwrite each other's progress.
+- The Community Cloud file system is temporary: learner files and caches are
+  lost when the app restarts.
+
 ## Tests
 
 ```bash

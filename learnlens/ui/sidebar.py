@@ -106,6 +106,14 @@ def render():
             color="gray"
         )
 
+    if config.MAX_CALLS_PER_SESSION > 0:
+
+        st.caption(
+            "AI requests this session: "
+            f"{st.session_state.get('model_calls_used', 0)} / "
+            f"{config.MAX_CALLS_PER_SESSION}"
+        )
+
     if config.MULTI_USER:
 
         st.caption(

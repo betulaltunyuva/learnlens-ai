@@ -27,3 +27,16 @@ def test_app_renders_every_tab_without_errors(isolated_files):
     assert len(at.tabs) == 9
     assert at.error == [] or all("API key" not in e.value for e in at.error)
     assert any("No slides uploaded yet" in i.value for i in at.info)
+
+
+def test_app_renders_in_public_demo_mode(isolated_files, monkeypatch, tmp_path):
+    import learnlens.config as config
+
+    monkeypatch.setattr(config, "MULTI_USER", True)
+    monkeypatch.setattr(config, "LEARNER_DATA_DIR", str(tmp_path / "learners"))
+    monkeypatch.setattr(config, "MAX_CALLS_PER_SESSION", 40)
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=120).run()
+    assert not at.exception, [e.value for e in at.exception]
+    captions = " ".join(c.value for c in at.sidebar.caption)
+    assert "AI requests this session: 0 / 40" in captions
+    assert "?learner=" in captions

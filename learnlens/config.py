@@ -36,3 +36,10 @@ MULTI_USER = os.getenv(
 ).strip().lower() in ("1", "true", "yes", "on")
 
 LEARNER_DATA_DIR = os.path.join(APP_DIR, "data", "learners")
+
+# Public demo protection: maximum AI requests per browser session
+# (0 = unlimited, the default for local use). Video uploads and RAGAS
+# evaluations count more because they cost more quota.
+MAX_CALLS_PER_SESSION = int(
+    os.getenv("LEARNLENS_MAX_CALLS_PER_SESSION", "0") or 0
+)
