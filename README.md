@@ -94,6 +94,11 @@ knowledge base and builds a tutor around it:
   (`learnlens/llm.py`) with a request timeout, exponential-backoff retries for
   transient failures (5xx, timeouts, dropped connections), no retries on quota
   errors, and logging of every attempt (`LEARNLENS_LOG_LEVEL`).
+- **Hybrid search.** Sources are found by embedding similarity *and* BM25
+  keyword search, fused with Reciprocal Rank Fusion, so exact terms
+  ("Ward's method", "Minkowski", numbers from a worked example) are not lost.
+  The evaluation measures hybrid, embeddings-only and keyword-only search side
+  by side (`LEARNLENS_RETRIEVAL` switches the mode).
 
 ## Screenshots
 
@@ -180,7 +185,7 @@ flowchart TB
     end
     subgraph S3["③ Grounded tutoring & assessment"]
         direction LR
-        RET["Cosine retrieval<br/>top-k · scope filter"] --> GEN["Gemini generation<br/>gemini-3.5-flash-lite"]
+        RET["Hybrid retrieval<br/>embeddings + BM25 · RRF · scope filter"] --> GEN["Gemini generation<br/>gemini-3.5-flash-lite"]
         GEN --> ANS["✅ Cited answer<br/>or explicit refusal"]
         GEN --> Q["🧠 Verified adaptive<br/>question + grading"]
     end
@@ -202,8 +207,13 @@ provider.
 
 1. Each PDF chunk, slide and video segment becomes a **knowledge unit** with a
    fixed citation string.
-2. The question is embedded and the top units are retrieved by cosine similarity
-   (optionally limited to PDF / Slides / Video).
+2. The units are ranked twice — by cosine similarity of the question embedding
+   and by BM25 keyword score — and the two rankings are fused with Reciprocal
+   Rank Fusion (`score = Σ 1 / (60 + rank)`); the top units are retrieved
+   (optionally limited to PDF / Slides / Video). When no word of the question
+   occurs in the material (e.g. a Turkish question about English slides) the
+   order is the embedding order. `LEARNLENS_RETRIEVAL=dense` or `keyword`
+   switches to one ranking only.
 3. Gemini receives only those units (plus up to 2 images per retrieved page or
    slide) and strict rules: answer only from the material, keep the exact
    citation for every important claim, and otherwise reply
@@ -412,7 +422,8 @@ python scripts/run_eval.py --mode full --limit 8 --runs 2
 ```
 
 - **retrieval** — is the expected source among the retrieved units? hit@1/3/6
-  and mean reciprocal rank.
+  and mean reciprocal rank, for **hybrid, dense (embeddings only) and keyword
+  (BM25 only)** search on the same knowledge base and question embeddings.
 - **full** — answers every case, checks refusals and sources, scores RAGAS with
   a **separate judge model** (`LEARNLENS_JUDGE_MODEL`, default
   `gemini-3-flash-preview`; answers come from `gemini-3.5-flash-lite`), repeats
@@ -429,6 +440,25 @@ hit@3 100 %, MRR 0.963** ([report](results/eval_retrieval_2026-12-24.md)). The
 two cases not ranked first had a closely related source on top (slide 8 before
 PDF page 2 for k-means and outliers; slide 6 before the video for single
 linkage).
+
+**Hybrid vs. dense vs. keyword (25 Dec 2026,
+[report](results/eval_retrieval_2026-12-25.md)).**
+
+| Search | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| hybrid (default) | 85 % | 100 % | 0.926 |
+| dense (embeddings only) | 85 % | 100 % | 0.926 |
+| keyword (BM25 only) | 67 % | 93 % | 0.815 |
+
+On this material hybrid search **ties** with embeddings: it moves one case up
+(`video_05`) and one down (`slide_01`, "What is clustering?", where the word
+"clustering" is on every slide). Keyword search alone is clearly weaker. The
+test set is small and its questions are mostly paraphrases, where embeddings are
+already near the ceiling; hybrid search is kept as the default because it costs
+no API calls, never changes the order when no keyword matches, and helps exact
+terms and larger courses — a claim this set cannot confirm yet. The dense hit@1
+also differs from 24 Dec (85 % vs 93 %) because Gemini re-segments the video on
+every ingestion; the three modes in one report share the same segments.
 
 What the full run showed, honestly: on the free API tier the stronger judge's
 daily quota ran out after a few RAGAS calls, and the calibration exposed that
@@ -634,7 +664,7 @@ LearnLens-AI/
 │   ├── config.py            # Settings, model names, file locations
 │   ├── llm.py               # Gemini client, JSON / API-error helpers
 │   ├── ingestion.py         # PDF, PowerPoint and video → knowledge units
-│   ├── retrieval.py         # Embeddings, unified knowledge base, cosine retrieval
+│   ├── retrieval.py         # Embeddings, unified knowledge base, hybrid retrieval
 │   ├── knowledge_tags.py    # Topic / subtopic / concept / prerequisite tags (cached)
 │   ├── tutor.py             # Grounded answers with citations
 │   ├── citations.py         # Parses citations and turns them into links

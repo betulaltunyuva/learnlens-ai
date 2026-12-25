@@ -126,7 +126,7 @@ def answer_pdf_question(
     prompt = grounded_prompt(
         task=(
             "Answer the student's question using ONLY the sections of "
-            "the uploaded PDFs that a semantic search retrieved "
+            "the uploaded PDFs that the search retrieved "
             "(text and attached page figures)."
         ),
         rules=grounding_rules("pdf"),

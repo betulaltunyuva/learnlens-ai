@@ -7,7 +7,7 @@ images, or the lecture video starting at the cited moment.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 import pymupdf as fitz
 import streamlit as st
@@ -116,6 +116,13 @@ def _render_preview(ref: SourceRef) -> None:
         else:
             st.video(video, start_time=int(ref.start_seconds))
             st.caption(f"Starts at {ref.start} (segment {ref.start} – {ref.end}).")
+
+
+def keyword_match_note(source: Mapping[str, Any]) -> str:
+    """" · Keyword match: 2.31" when hybrid search found shared terms, else ""."""
+
+    score = float(source.get("keyword_score") or 0.0)
+    return f" · Keyword match: {score:.2f}" if score > 0 else ""
 
 
 def render_source_cards(sources: list[SourceRef], anchor_prefix: str) -> None:

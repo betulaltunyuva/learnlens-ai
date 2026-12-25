@@ -18,6 +18,10 @@ EMBEDDING_DIMENSION = 768
 JUDGE_MODEL = os.getenv("LEARNLENS_JUDGE_MODEL", "gemini-3-flash-preview")
 JUDGE_MAX_TOKENS = 8192
 
+# How sources are found: "hybrid" fuses embedding similarity with BM25
+# keyword search; "dense" (embeddings only) and "keyword" are for comparison.
+RETRIEVAL_MODE = os.getenv("LEARNLENS_RETRIEVAL", "hybrid").strip().lower() or "hybrid"
+
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200
 TOP_K = 4

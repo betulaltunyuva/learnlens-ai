@@ -25,7 +25,7 @@ Gemini embeddings (gemini-embedding-2, 768-d)
 Unified knowledge base (items + vectors, citation per item,
   topic / subtopic / key_concepts / prerequisites tags)
    ▼
-Cosine retrieval (top-k, source scope filter)
+Hybrid retrieval: cosine + BM25, fused with RRF (top-k, source scope filter)
    ▼
 Gemini generation (gemini-3.5-flash-lite) with learner profile + mastery
    ▼

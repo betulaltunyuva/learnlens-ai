@@ -2,7 +2,7 @@
 
 import streamlit as st
 from learnlens.citations import link_citations
-from learnlens.ui.source_preview import render_source_cards
+from learnlens.ui.source_preview import keyword_match_note, render_source_cards
 from learnlens.ingestion import extract_pdf_chunks
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import create_embeddings
@@ -202,6 +202,7 @@ def render():
                                 )
                                 st.caption(
                                     f"Similarity score: {chunk['score']:.3f}"
+                                    + keyword_match_note(chunk)
                                 )
                                 st.write(chunk["text"])
                                 st.divider()

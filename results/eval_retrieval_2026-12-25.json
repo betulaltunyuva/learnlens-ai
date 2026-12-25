@@ -1,0 +1,1094 @@
+{
+  "generated_at": "2026-12-25T10:56:14",
+  "testset": "sample_materials/evaluation_testset_extended.json",
+  "cases": 33,
+  "generation_model": "gemini-3.5-flash-lite",
+  "judge_model": null,
+  "embedding_model": "gemini-embedding-2",
+  "retrieval_mode": "hybrid",
+  "retrieval": {
+    "cases": 27,
+    "hit@1": 0.8519,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.9259
+  },
+  "retrieval_by_mode": {
+    "hybrid": {
+      "cases": 27,
+      "hit@1": 0.8519,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.9259
+    },
+    "dense": {
+      "cases": 27,
+      "hit@1": 0.8519,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.9259
+    },
+    "keyword": {
+      "cases": 27,
+      "hit@1": 0.6667,
+      "hit@3": 0.9259,
+      "hit@6": 1.0,
+      "mrr": 0.8148
+    }
+  },
+  "retrieval_rows": [
+    {
+      "id": "slide_01",
+      "expected_source": "Clustering_Lecture.pptx, Slide 2",
+      "by_mode": {
+        "hybrid": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 7]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 7]"
+          ]
+        },
+        "keyword": {
+          "rank": 4,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_02",
+      "expected_source": "Clustering_Lecture.pptx, Slide 2",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_03",
+      "expected_source": "Clustering_Lecture.pptx, Slide 2",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 8]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_04",
+      "expected_source": "Clustering_Lecture.pptx, Slide 3",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_05",
+      "expected_source": "Clustering_Lecture.pptx, Slide 3",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_06",
+      "expected_source": "Clustering_Lecture.pptx, Slide 3",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_07",
+      "expected_source": "Clustering_Lecture.pptx, Slide 4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 5]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_08",
+      "expected_source": "Clustering_Lecture.pptx, Slide 4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_09",
+      "expected_source": "Clustering_Lecture.pptx, Slide 5",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_10",
+      "expected_source": "Clustering_Lecture.pptx, Slide 5",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_11",
+      "expected_source": "Clustering_Lecture.pptx, Slide 6",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_12",
+      "expected_source": "Clustering_Lecture.pptx, Slide 6",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_13",
+      "expected_source": "Clustering_Lecture.pptx, Slide 6",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_14",
+      "expected_source": "Clustering_Lecture.pptx, Slide 7",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_15",
+      "expected_source": "Clustering_Lecture.pptx, Slide 7",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 3]"
+          ]
+        },
+        "keyword": {
+          "rank": 4,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_16",
+      "expected_source": "Clustering_Lecture.pptx, Slide 8",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 7]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide_17",
+      "expected_source": "Clustering_Lecture.pptx, Slide 8",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_01",
+      "expected_source": "kmeans_notes.pdf, Page 1",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 2]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_02",
+      "expected_source": "kmeans_notes.pdf, Page 1",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 3]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 8]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_03",
+      "expected_source": "kmeans_notes.pdf, Page 1",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_04",
+      "expected_source": "kmeans_notes.pdf, Page 2",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf_05",
+      "expected_source": "kmeans_notes.pdf, Page 2",
+      "by_mode": {
+        "hybrid": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "dense": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 3]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 7]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "video_01",
+      "expected_source": "hierarchical_clustering_lecture.mp4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "video_02",
+      "expected_source": "hierarchical_clustering_lecture.mp4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        },
+        "dense": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[kmeans_notes.pdf, Page 1]",
+            "[Clustering_Lecture.pptx, Slide 7]",
+            "[Clustering_Lecture.pptx, Slide 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "video_03",
+      "expected_source": "hierarchical_clustering_lecture.mp4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]"
+          ]
+        },
+        "dense": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 4]"
+          ]
+        },
+        "keyword": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[kmeans_notes.pdf, Page 1]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "video_04",
+      "expected_source": "hierarchical_clustering_lecture.mp4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]"
+          ]
+        },
+        "dense": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 4]",
+            "[hierarchical_clustering_lecture.mp4, 00:44 - 01:11]",
+            "[Clustering_Lecture.pptx, Slide 6]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[hierarchical_clustering_lecture.mp4, 00:15 - 00:44]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[Clustering_Lecture.pptx, Slide 3]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "video_05",
+      "expected_source": "hierarchical_clustering_lecture.mp4",
+      "by_mode": {
+        "hybrid": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[kmeans_notes.pdf, Page 2]"
+          ]
+        },
+        "dense": {
+          "rank": 2,
+          "retrieved": [
+            "[Clustering_Lecture.pptx, Slide 2]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 5]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 8]"
+          ]
+        },
+        "keyword": {
+          "rank": 1,
+          "retrieved": [
+            "[hierarchical_clustering_lecture.mp4, 00:00 - 00:15]",
+            "[hierarchical_clustering_lecture.mp4, 01:11 - 01:47]",
+            "[Clustering_Lecture.pptx, Slide 8]",
+            "[Clustering_Lecture.pptx, Slide 1]",
+            "[kmeans_notes.pdf, Page 2]",
+            "[Clustering_Lecture.pptx, Slide 2]"
+          ]
+        }
+      }
+    }
+  ]
+}

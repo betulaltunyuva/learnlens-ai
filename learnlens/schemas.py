@@ -30,7 +30,8 @@ class KnowledgeUnit(TypedDict, total=False):
     key_concepts: list[str]
     prerequisites: list[str]
     images: list[ImageData]
-    score: float           # set by retrieval
+    score: float           # set by retrieval: cosine similarity
+    keyword_score: float   # set by retrieval: BM25 (0 = no shared term)
 
 
 class VideoFileRef(TypedDict, total=False):

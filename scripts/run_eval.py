@@ -3,7 +3,9 @@
 Two modes:
 
   retrieval  Embeds the material and every test question and measures whether
-             the expected source is retrieved (hit@1/3/6, MRR). Embedding calls
+             the expected source is retrieved (hit@1/3/6, MRR) by each search
+             mode: hybrid (embeddings + BM25), dense (embeddings only) and
+             keyword (BM25 only), on the same embeddings. Embedding calls
              only, and embeddings are cached, so it is cheap to repeat.
   full       Also answers every question with the unified tutor and scores it:
              refusal accuracy, expected-source match and RAGAS (faithfulness,
@@ -50,9 +52,11 @@ from learnlens.ingestion import (  # noqa: E402
 )
 from learnlens.llm import client, is_quota_error  # noqa: E402
 from learnlens.retrieval import (  # noqa: E402
+    RETRIEVAL_MODES,
     create_embeddings,
+    create_question_embedding,
     make_knowledge_units,
-    retrieve_unified_sources,
+    rank_sources,
 )
 
 logger = logging.getLogger("learnlens.eval")
@@ -117,19 +121,26 @@ def build_knowledge_base(folder):
 
 
 def evaluate_retrieval(cases, items, vectors, top_k=6):
+    """Rank every case's sources with each mode; returns (rows, metrics by mode)."""
 
+    texts = [item.get("text", "") for item in items]
     rows = []
     for case in cases:
         if not case["expected_source"]:
             continue
-        sources = retrieve_unified_sources(case["question"], items, vectors, min(top_k, len(items)))
-        rows.append({
-            "id": case["id"],
-            "expected_source": case["expected_source"],
-            "rank": source_rank(case["expected_source"], sources),
-            "retrieved": [s["citation"] for s in sources],
-        })
-    return rows, retrieval_metrics([row["rank"] for row in rows])
+        embedding = create_question_embedding(case["question"])
+        row = {"id": case["id"], "expected_source": case["expected_source"], "by_mode": {}}
+        for mode in RETRIEVAL_MODES:
+            order, _, _ = rank_sources(case["question"], embedding, texts, vectors, mode)
+            sources = [items[index] for index in order[:min(top_k, len(items))]]
+            row["by_mode"][mode] = {
+                "rank": source_rank(case["expected_source"], sources),
+                "retrieved": [s["citation"] for s in sources],
+            }
+        rows.append(row)
+    metrics = {mode: retrieval_metrics([row["by_mode"][mode]["rank"] for row in rows])
+               for mode in RETRIEVAL_MODES}
+    return rows, metrics
 
 
 def evaluate_answers(cases, items, vectors, delay):
@@ -165,15 +176,20 @@ def write_report(path, report):
         "",
         "## Retrieval (expected source in the top results)",
         "",
-        "| Cases | hit@1 | hit@3 | hit@6 | MRR |",
-        "|---|---|---|---|---|",
+        f"The app uses `{report['retrieval_mode']}`; the other modes are shown for comparison "
+        "(same material, same embeddings).",
+        "",
+        "| Mode | Cases | hit@1 | hit@3 | hit@6 | MRR |",
+        "|---|---|---|---|---|---|",
     ]
-    r = report["retrieval"]
-    lines.append(f"| {r['cases']} | {fmt(r['hit@1'], True)} | {fmt(r['hit@3'], True)} | "
-                 f"{fmt(r['hit@6'], True)} | {fmt(r['mrr'])} |")
-    missed = [row for row in report["retrieval_rows"] if row["rank"] is None]
-    if missed:
-        lines += ["", "Not retrieved in the top 6: " + ", ".join(f"`{row['id']}`" for row in missed)]
+    for mode, r in report["retrieval_by_mode"].items():
+        lines.append(f"| {mode} | {r['cases']} | {fmt(r['hit@1'], True)} | {fmt(r['hit@3'], True)} | "
+                     f"{fmt(r['hit@6'], True)} | {fmt(r['mrr'])} |")
+    for mode in report["retrieval_by_mode"]:
+        not_first = [f"`{row['id']}` ({row['by_mode'][mode]['rank'] or '>6'})"
+                     for row in report["retrieval_rows"] if row["by_mode"][mode]["rank"] != 1]
+        if not_first:
+            lines += ["", f"{mode}: expected source not first for " + ", ".join(not_first)]
 
     calibration = report.get("judge_calibration")
     if calibration:
@@ -234,7 +250,7 @@ def main():
         cases = off_material + in_material
 
     items, vectors = build_knowledge_base(args.materials)
-    retrieval_rows, retrieval = evaluate_retrieval(cases, items, vectors)
+    retrieval_rows, retrieval_by_mode = evaluate_retrieval(cases, items, vectors)
 
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -243,7 +259,9 @@ def main():
         "generation_model": config.GENERATION_MODEL,
         "judge_model": config.JUDGE_MODEL if args.mode == "full" else None,
         "embedding_model": config.EMBEDDING_MODEL,
-        "retrieval": retrieval,
+        "retrieval_mode": config.RETRIEVAL_MODE,
+        "retrieval": retrieval_by_mode[config.RETRIEVAL_MODE],
+        "retrieval_by_mode": retrieval_by_mode,
         "retrieval_rows": retrieval_rows,
     }
 

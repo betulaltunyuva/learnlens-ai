@@ -3,7 +3,7 @@
 import numpy as np
 import streamlit as st
 from learnlens.citations import link_citations
-from learnlens.ui.source_preview import render_source_cards
+from learnlens.ui.source_preview import keyword_match_note, render_source_cards
 from learnlens.grounding import is_refusal_answer
 from learnlens.knowledge_tags import KNOWLEDGE_TAG_BATCH_SIZE, auto_tag_knowledge_items, source_topic_tag, tag_knowledge_items
 from learnlens.learner_model import record_conversation_mastery
@@ -397,6 +397,7 @@ def render():
                                         else ""
                                     )
                                     + f" · Similarity: {source['score']:.3f}"
+                                    + keyword_match_note(source)
                                 )
 
                                 st.write(
