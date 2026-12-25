@@ -19,6 +19,7 @@ import uuid
 import streamlit as st
 from learnlens import config
 from learnlens.config import APP_DIR
+from learnlens.review_schedule import clean_schedule
 
 
 # ---------------------------------------------------
@@ -139,6 +140,10 @@ def save_learner_state() -> bool:
         "conversation_counts": st.session_state.get(
             "conversation_counts",
             {}
+        ),
+        "review_schedule": st.session_state.get(
+            "review_schedule",
+            {}
         )
     }
 
@@ -220,14 +225,16 @@ def load_learner_state() -> None:
             "topic_performance",
             "quiz_history",
             "learner_mastery",
-            "conversation_counts"
+            "conversation_counts",
+            "review_schedule"
         ]
 
         dict_keys = [
             "learner_profile",
             "topic_performance",
             "learner_mastery",
-            "conversation_counts"
+            "conversation_counts",
+            "review_schedule"
         ]
 
         for key in persistent_keys:
@@ -336,6 +343,10 @@ def ensure_core_state() -> None:
         item for item in st.session_state.quiz_history
         if isinstance(item, dict)
     ]
+
+    st.session_state.review_schedule = clean_schedule(
+        st.session_state.get("review_schedule")
+    )
 
     st.session_state.setdefault("quiz_question", None)
     st.session_state.setdefault("quiz_answered", False)

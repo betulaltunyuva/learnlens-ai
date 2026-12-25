@@ -65,6 +65,8 @@ knowledge base and builds a tutor around it:
   difficulty follows the student's performance.
 - **A learner model** that tracks mastery per topic from quizzes, the diagnostic
   and tutoring conversations, and uses it to personalize explanations.
+- **Spaced repetition**: every topic gets a next review date from a forgetting
+  curve, and the assessment asks about due topics first.
 - **Built-in evaluation**: RAGAS metrics, a team-built benchmark, refusal accuracy,
   citation matching and question repetition rate.
 
@@ -241,6 +243,29 @@ provider.
 - **Adaptation:** 2 correct answers in a row → harder; 1 wrong answer → easier.
 - **Grading:** MCQ by exact option; short and numerical answers semantically by
   Gemini (equivalent numerical forms accepted).
+
+## Spaced repetition
+
+Mastery says *how well* a topic is known; spaced repetition decides *when* to
+ask about it again (`learnlens/review_schedule.py`).
+
+- Every assessment or diagnostic answer is a **review** of its topic. Topics
+  move through Leitner boxes: correct → one box up, wrong → back to box 0.
+- Review intervals per box: **10 min → 1 → 3 → 7 → 16 → 35 days**.
+- Estimated recall follows a forgetting curve,
+  `recall(t) = exp(−t / stability)` with `stability = interval / ln(1/0.9)`,
+  so a topic becomes **due when its estimated recall falls to 90 %** — just
+  before it is likely to be forgotten.
+- The Assessment tab shows the due topics of the loaded material (lowest recall
+  first) and, unless a topic is typed in, asks about them first; such questions
+  carry a *Spaced review* badge. A review question also counts as a review of
+  the topic it was asked for, even if its source is tagged differently.
+- The Mastery Dashboard lists every topic's box, next review, estimated recall,
+  reviews and lapses. The schedule is saved with the learner state.
+
+The intervals and the 90 % target are standard spaced-repetition defaults, not
+fitted to this learner: the recall figure is a scheduling heuristic, not a
+measured memory model.
 
 ## Learner model (EMA)
 
@@ -673,6 +698,7 @@ LearnLens-AI/
 │   ├── assessment.py        # Adaptive, verified questions and grading
 │   ├── learner_model.py     # EMA mastery, canonical topics, conversation evidence
 │   ├── learner_state.py     # Persistence of learner_state.json
+│   ├── review_schedule.py   # Spaced repetition: Leitner boxes, forgetting curve
 │   ├── evaluation.py        # RAGAS, benchmark, reports
 │   ├── text_utils.py        # Small text / hashing / JSON helpers
 │   └── ui/                  # Streamlit UI: theme, components, sidebar,

@@ -29,7 +29,8 @@ Hybrid retrieval: cosine + BM25, fused with RRF (top-k, source scope filter)
    ▼
 Gemini generation (gemini-3.5-flash-lite) with learner profile + mastery
    ▼
-Learner model (topic_performance, learner_mastery EMA, conversation_counts)
+Learner model (topic_performance, learner_mastery EMA, conversation_counts,
+  review_schedule: spaced repetition with Leitner boxes and a forgetting curve)
    ▼
 learner_state.json  ·  evaluation_results.json/.csv  ·  knowledge_tags.json
 ```

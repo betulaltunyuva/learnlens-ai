@@ -6,7 +6,63 @@ from learnlens.learner_model import record_quiz_mastery
 from learnlens.learner_state import save_learner_state
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import build_unified_knowledge_base
-from learnlens.ui.components import difficulty_badge, section_header
+from learnlens.review_schedule import due_topics_in_material, format_relative, review_rows, utc_now
+from learnlens.ui.components import difficulty_badge, eyebrow_label, section_header
+
+
+def render_review_panel(items):
+    """
+    Spaced-repetition card: topics due for review in the loaded material.
+    Returns the topic the next question should review, or None.
+    """
+
+    schedule = st.session_state.get("review_schedule") or {}
+
+    if not schedule:
+        return None
+
+    rows = {row["topic"]: row for row in review_rows(schedule)}
+    due = due_topics_in_material(schedule, items)
+
+    with st.container(border=True, key="card_review"):
+
+        eyebrow_label("Spaced review")
+
+        if not due:
+            upcoming = [row for row in rows.values() if not row["is_due"]]
+            if upcoming:
+                nxt = min(upcoming, key=lambda row: row["due"])
+                st.caption(
+                    f"Nothing is due. Next review: **{nxt['topic']}** "
+                    f"{format_relative(nxt['due'])}."
+                )
+            else:
+                st.caption("No topic of the loaded material is due for review.")
+            return None
+
+        st.markdown(
+            f"**{len(due)} topic{'s' if len(due) != 1 else ''} due for review** — "
+            + ", ".join(
+                f"{topic} (recall ≈ {rows[topic]['recall'] * 100:.0f}%)"
+                for topic in due[:4]
+            )
+            + (" …" if len(due) > 4 else "")
+        )
+
+        review_on = st.toggle(
+            "Ask about due topics first",
+            value=True,
+            key="review_mode",
+            help=(
+                "A topic is due when its estimated chance of being "
+                "remembered falls to 90%. Correct answers push the next "
+                "review further out (1, 3, 7, 16, 35 days); a wrong "
+                "answer brings it back within 10 minutes. A topic typed "
+                "above takes precedence."
+            )
+        )
+
+    return due[0] if review_on else None
 
 
 # ===================================================
@@ -141,6 +197,13 @@ def render():
             "and cites its source."
         )
 
+        review_topic = render_review_panel(unified_items)
+
+        if topic_scope.strip():
+            review_topic = None
+
+        question_scope = topic_scope.strip() or review_topic or ""
+
         st.divider()
 
         # -------------------------------------------
@@ -221,9 +284,11 @@ def render():
                                 source_scope,
                                 question_type,
                                 st.session_state.quiz_difficulty,
-                                topic_scope
+                                question_scope
                             )
                         )
+
+                        question_data["review_of"] = review_topic
 
                         st.session_state.quiz_question = (
                             question_data
@@ -267,6 +332,13 @@ def render():
                         question_data["question_type"],
                         color="blue"
                     )
+
+                    if question_data.get("review_of"):
+                        st.badge(
+                            "Spaced review",
+                            icon=":material/history:",
+                            color="green"
+                        )
 
                 st.caption(
                     f"Topic: {question_data['topic']}"
@@ -402,7 +474,10 @@ def render():
                                 question_data[
                                     "topic"
                                 ],
-                                is_correct
+                                is_correct,
+                                review_of=question_data.get(
+                                    "review_of"
+                                )
                             )
 
                             update_difficulty(
@@ -461,6 +536,12 @@ def render():
                                         "explanation",
                                         ""
                                     )
+                                ),
+                                "review_of": question_data.get(
+                                    "review_of"
+                                ),
+                                "answered_at": utc_now().isoformat(
+                                    timespec="seconds"
                                 )
                             })
 
@@ -542,9 +623,11 @@ def render():
                                     source_scope,
                                     question_type,
                                     st.session_state.quiz_difficulty,
-                                    topic_scope
+                                    question_scope
                                 )
                             )
+
+                            next_question["review_of"] = review_topic
 
                             st.session_state.quiz_question = (
                                 next_question

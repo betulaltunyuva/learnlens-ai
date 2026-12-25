@@ -10,6 +10,7 @@ import streamlit as st
 import unicodedata
 from learnlens.grounding import is_refusal_answer
 from learnlens.knowledge_tags import source_topic_tag
+from learnlens.review_schedule import record_review
 from learnlens.text_utils import normalize_topic_key
 
 
@@ -147,7 +148,27 @@ def update_learner_mastery(topic: object, evidence: float, alpha: float):
     return new_mastery
 
 
-def record_quiz_mastery(topic: object, is_correct: bool):
+def record_quiz_mastery(topic: object, is_correct: bool, review_of: object = None):
+    """
+    An assessment or diagnostic answer: EMA mastery evidence and a review
+    of the topic for spaced repetition (learnlens/review_schedule.py).
+    A question asked to review a due topic (review_of) also counts as a
+    review of that topic, even when its source is tagged differently.
+    """
+
+    topic = canonical_topic_name(topic)
+
+    if not isinstance(st.session_state.get("review_schedule"), dict):
+        st.session_state.review_schedule = {}
+
+    record_review(st.session_state.review_schedule, topic, is_correct)
+
+    if review_of and normalize_topic_key(review_of) != normalize_topic_key(topic):
+        record_review(
+            st.session_state.review_schedule,
+            canonical_topic_name(review_of),
+            is_correct
+        )
 
     return update_learner_mastery(
         topic,

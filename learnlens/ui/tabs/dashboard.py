@@ -2,6 +2,7 @@
 
 import streamlit as st
 from learnlens.learner_model import mastery_status_label
+from learnlens.review_schedule import MAX_BOX, format_relative, review_rows
 from learnlens.ui.components import section_header
 
 
@@ -417,6 +418,67 @@ def render():
                     min_value=0.0,
                     max_value=1.0,
                     format="%.2f"
+                )
+            }
+        )
+
+    # -------------------------------------------
+    # SPACED REPETITION SCHEDULE
+    # -------------------------------------------
+
+    st.divider()
+
+    st.subheader("🔁 Review Schedule")
+
+    st.caption(
+        "Spaced repetition: every assessment or diagnostic answer is a "
+        "review of its topic. A correct answer moves the topic one box up "
+        "and the next review further out (10 min → 1 → 3 → 7 → 16 → 35 "
+        "days); a wrong answer moves it back to box 0. Estimated recall "
+        "follows a forgetting curve, exp(−t / stability), and a topic is "
+        "due when it falls to 90% — a scheduling heuristic, not a measured "
+        "memory model."
+    )
+
+    schedule_rows = review_rows(
+        st.session_state.get("review_schedule") or {}
+    )
+
+    if not schedule_rows:
+
+        st.info(
+            "No reviews scheduled yet. Answer assessment or diagnostic "
+            "questions to start the schedule."
+        )
+
+    else:
+
+        due_count = sum(1 for row in schedule_rows if row["is_due"])
+
+        st.metric("Topics due now", due_count)
+
+        st.dataframe(
+            [
+                {
+                    "Topic": row["topic"],
+                    "Box": f"{row['box']} / {MAX_BOX}",
+                    "Next review": (
+                        "due now" if row["is_due"]
+                        else format_relative(row["due"])
+                    ),
+                    "Estimated recall": row["recall"],
+                    "Reviews": row["reviews"],
+                    "Lapses": row["lapses"],
+                }
+                for row in schedule_rows
+            ],
+            hide_index=True,
+            column_config={
+                "Estimated recall": st.column_config.ProgressColumn(
+                    "Estimated recall",
+                    min_value=0.0,
+                    max_value=1.0,
+                    format="percent"
                 )
             }
         )
