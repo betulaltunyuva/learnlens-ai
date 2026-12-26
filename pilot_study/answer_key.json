@@ -1,0 +1,17 @@
+{
+  "_note": "Correct options of test_form_1.md and test_form_2.md. E means 'I don't know' and is scored as wrong. Every answer is taken from the sample materials: k-means from kmeans_notes.pdf and slides 7-8, hierarchical clustering from slides 4-6 and the lecture video.",
+  "form_1": {
+    "kmeans": ["B", "D", "A", "C", "A", "D"],
+    "hier": ["B", "C", "D", "A", "B", "C"]
+  },
+  "form_2": {
+    "kmeans": ["A", "C", "B", "D", "C", "A"],
+    "hier": ["C", "A", "B", "D", "B", "B"]
+  },
+  "groups": {
+    "G1": {"learnlens_topic": "kmeans", "pre_form": "form_1", "post_form": "form_2"},
+    "G2": {"learnlens_topic": "hier", "pre_form": "form_1", "post_form": "form_2"},
+    "G3": {"learnlens_topic": "kmeans", "pre_form": "form_2", "post_form": "form_1"},
+    "G4": {"learnlens_topic": "hier", "pre_form": "form_2", "post_form": "form_1"}
+  }
+}

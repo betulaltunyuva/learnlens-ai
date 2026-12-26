@@ -494,6 +494,17 @@ budget the judge's structured answer was cut off and faithfulness was **0 for
 every answer**; the judge now gets `max_tokens=8192` and `temperature=0`. Full
 RAGAS numbers at this scale therefore need a paid tier or a stronger judge.
 
+### Next: a pilot study with students
+
+The metrics above test the system, not learning. [`pilot_study/`](pilot_study/)
+is a ready-to-run kit for a small user study: a counterbalanced within-subject
+design (every participant studies one topic with LearnLens and one with the
+materials only), parallel pre/post knowledge tests built from the sample
+material, the System Usability Scale, a consent form and session protocol
+(Turkish), and `pilot_study/analyze.py`, which scores the answers and reports
+paired learning gains with an exact Wilcoxon signed-rank test. **The study has
+not been run yet**, so no learning effect is claimed.
+
 ## RAGAS metrics
 
 | Metric | Question it answers |
@@ -711,6 +722,7 @@ LearnLens-AI/
 ├── evaluation_testset.json  # Team-built benchmark test set
 ├── results/                 # Snapshot of a complete Quick Benchmark run
 ├── sample_materials/        # English sample lecture (PPTX, PDF, video) + sample test set
+├── pilot_study/             # User-study kit: protocol, consent, tests, survey, analysis
 ├── assets/
 │   ├── banner.svg           # README banner
 │   └── screenshots/         # README screenshots
