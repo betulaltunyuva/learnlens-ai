@@ -85,9 +85,11 @@ knowledge base and builds a tutor around it:
 - **Transparent learner model.** A simple exponential moving average per topic,
   documented constants, no black box.
 - **Quota-aware.** Embeddings are cached on disk by model + text (re-uploading
-  the same material in a new session costs no embedding calls), knowledge tags
-  are cached, tagging is batched and need-based, and the benchmark stops cleanly
-  on API quota errors.
+  the same material in a new session costs no embedding calls), video segments
+  are cached by the video's content (re-uploading a video needs no upload and no
+  Gemini call; the video is uploaded only when a question needs the video
+  itself), knowledge tags are cached, tagging is batched and need-based, and
+  the benchmark stops cleanly on API quota errors.
 - **Validated video timestamps.** Segment times written by the model are parsed
   and checked against the video duration from the Gemini Files API: unreadable
   or reversed segments are dropped, ends past the video are clamped. A replaced
@@ -481,9 +483,16 @@ On this material hybrid search **ties** with embeddings: it moves one case up
 test set is small and its questions are mostly paraphrases, where embeddings are
 already near the ceiling; hybrid search is kept as the default because it costs
 no API calls, never changes the order when no keyword matches, and helps exact
-terms and larger courses — a claim this set cannot confirm yet. The dense hit@1
-also differs from 24 Dec (85 % vs 93 %) because Gemini re-segments the video on
-every ingestion; the three modes in one report share the same segments.
+terms and larger courses — a claim this set cannot confirm yet.
+
+The dense hit@1 differed between runs — **93 % (24 Dec), 85 % (25 Dec), 89 %
+(27 Dec, [report](results/eval_retrieval_2026-12-27.md))** — because Gemini
+segmented the video differently every time. Video segments are now cached by
+the video's content, model and prompt version, so repeated runs on the same
+machine reuse the same segments and give identical results (checked: two
+consecutive runs, the second with no Gemini call). `--fresh-video` forces new
+segmentation; differences of a few cases between such runs are noise, not
+improvements.
 
 What the full run showed, honestly: on the free API tier the stronger judge's
 daily quota ran out after a few RAGAS calls, and the calibration exposed that
@@ -543,8 +552,8 @@ are kept and the error is recorded as `ragas_error`.
 - Assessment questions are text-only: questions that would need a figure are
   rejected instead of displayed with the figure.
 - Uploaded material lives in the browser session and must be re-uploaded after a
-  refresh (embeddings come from the disk cache then); learner progress persists
-  in `learner_state.json`.
+  refresh (embeddings and video segments come from the disk caches then);
+  learner progress persists in `learner_state.json`.
 - Local JSON storage and no authentication. By default there is one local
   learner; with `LEARNLENS_MULTI_USER=1` every visitor gets an own learner id
   in the URL, so anyone who has that link can open that progress.

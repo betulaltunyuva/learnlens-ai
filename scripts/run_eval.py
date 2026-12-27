@@ -48,7 +48,10 @@ from learnlens.ingestion import (  # noqa: E402
     delete_gemini_file,
     extract_pdf_chunks,
     extract_pptx_slides,
+    load_cached_video_segments,
+    save_cached_video_segments,
     video_duration_seconds,
+    video_signature,
 )
 from learnlens.llm import client, is_quota_error  # noqa: E402
 from learnlens.retrieval import (  # noqa: E402
@@ -90,7 +93,26 @@ def upload_video(path):
     }
 
 
-def build_knowledge_base(folder):
+def video_chunks_for(path, name, use_cache=True):
+    """Segments of one video: from the shared disk cache if possible, else from Gemini."""
+
+    signature = video_signature(open(path, "rb").read())
+    if use_cache:
+        cached = load_cached_video_segments(signature, name)
+        if cached is not None:
+            logger.info("Video %s: %d segments from cache", name, len(cached))
+            return cached
+    ref = upload_video(path)
+    try:
+        chunks = create_video_knowledge_chunks(ref, name)
+    finally:
+        delete_gemini_file(ref["name"])
+    if chunks:
+        save_cached_video_segments(signature, chunks)
+    return chunks
+
+
+def build_knowledge_base(folder, use_video_cache=True):
     """Ingest every PDF, PPTX and video in folder into one knowledge base."""
 
     files = sorted(os.listdir(folder))
@@ -105,11 +127,7 @@ def build_knowledge_base(folder):
     video_chunks = []
     for name in files:
         if name.lower().endswith((".mp4", ".mov", ".webm")):
-            ref = upload_video(os.path.join(folder, name))
-            try:
-                video_chunks += create_video_knowledge_chunks(ref, name)
-            finally:
-                delete_gemini_file(ref["name"])
+            video_chunks += video_chunks_for(os.path.join(folder, name), name, use_video_cache)
 
     def pair(chunks):
         return (chunks, create_embeddings(chunks)) if chunks else None
@@ -234,6 +252,8 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="only the first N in-material and N/4 off-material cases")
     parser.add_argument("--delay", type=float, default=3.0, help="seconds between answered cases")
     parser.add_argument("--out", default=os.path.join(ROOT, "results"))
+    parser.add_argument("--fresh-video", action="store_true",
+                        help="re-segment videos with Gemini instead of using the segment cache")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -249,7 +269,7 @@ def main():
         off_material = [c for c in cases if c["should_refuse"]][:max(1, args.limit // 4)]
         cases = off_material + in_material
 
-    items, vectors = build_knowledge_base(args.materials)
+    items, vectors = build_knowledge_base(args.materials, use_video_cache=not args.fresh_video)
     retrieval_rows, retrieval_by_mode = evaluate_retrieval(cases, items, vectors)
 
     report = {

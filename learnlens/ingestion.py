@@ -18,6 +18,7 @@ from google.genai import types
 from io import BytesIO
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
+from learnlens import config
 from learnlens.config import CHUNK_OVERLAP, CHUNK_SIZE, GENERATION_MODEL
 from learnlens.llm import charge_call_budget, clean_json_response, client, generate_content, response_text
 from learnlens.text_utils import split_text
@@ -394,9 +395,7 @@ def upload_video_to_gemini(uploaded_video):
 
     video_bytes = uploaded_video.getvalue()
 
-    signature = hashlib.sha256(
-        video_bytes
-    ).hexdigest()
+    signature = video_signature(video_bytes)
 
     if (
         st.session_state.get("video_signature") == signature
@@ -483,6 +482,84 @@ def upload_video_to_gemini(uploaded_video):
             and os.path.exists(temp_path)
         ):
             os.remove(temp_path)
+
+# ---------------------------------------------------
+# VIDEO SEGMENT CACHE
+# ---------------------------------------------------
+# Segmenting a video is a Gemini call (plus an upload) whose result varies
+# from run to run. Segments are therefore cached on disk, keyed by the
+# video's content, the model and the prompt version: re-uploading the same
+# video costs no API call and always gives the same knowledge units (which
+# also makes evaluation runs comparable). Only someone with the identical
+# file can hit an entry.
+
+VIDEO_SEGMENT_PROMPT_VERSION = 1
+SEGMENT_FIELDS = ("text", "start", "end", "topic")
+
+
+def video_signature(video_bytes: bytes) -> str:
+
+    return hashlib.sha256(video_bytes).hexdigest()
+
+
+def video_segment_cache_path(signature: str) -> str:
+
+    key = hashlib.sha256(
+        f"{GENERATION_MODEL}|v{VIDEO_SEGMENT_PROMPT_VERSION}|{signature}".encode("utf-8")
+    ).hexdigest()
+
+    return os.path.join(config.APP_DIR, "data", "video_segments", key + ".json")
+
+
+def load_cached_video_segments(signature: str, video_name: str) -> list[dict[str, Any]] | None:
+    """Cached segments of this video (under its current file name), or None."""
+
+    try:
+        with open(video_segment_cache_path(signature), encoding="utf-8") as file:
+            stored = json.load(file)
+    except (OSError, ValueError):
+        return None
+
+    segments = stored.get("segments") if isinstance(stored, dict) else None
+
+    if not isinstance(segments, list) or not segments:
+        return None
+
+    chunks = []
+    for segment in segments:
+        if not isinstance(segment, dict) or not str(segment.get("text", "")).strip():
+            return None
+        chunk = {field: segment.get(field, "") for field in SEGMENT_FIELDS}
+        chunk.update(file=video_name, source_type="video")
+        chunks.append(chunk)
+
+    return chunks
+
+
+def save_cached_video_segments(signature: str, chunks: Sequence[dict[str, Any]]) -> None:
+    """Atomic write; a failing cache never breaks an upload."""
+
+    path = video_segment_cache_path(signature)
+
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        temporary = path + ".tmp"
+        with open(temporary, "w", encoding="utf-8") as file:
+            json.dump(
+                {
+                    "model": GENERATION_MODEL,
+                    "prompt_version": VIDEO_SEGMENT_PROMPT_VERSION,
+                    "segments": [{field: chunk.get(field, "") for field in SEGMENT_FIELDS} for chunk in chunks],
+                },
+                file,
+                ensure_ascii=False,
+                indent=2
+            )
+        os.replace(temporary, path)
+
+    except OSError as error:
+        logger.warning("Video segment cache write failed: %s", error)
+
 
 def create_video_knowledge_chunks(
     video_ref: VideoFileRef,

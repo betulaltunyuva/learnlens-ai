@@ -1,7 +1,14 @@
 """Video Understanding tab."""
 
 import streamlit as st
-from learnlens.ingestion import create_video_knowledge_chunks, release_video_file, upload_video_to_gemini
+from learnlens.ingestion import (
+    create_video_knowledge_chunks,
+    load_cached_video_segments,
+    release_video_file,
+    save_cached_video_segments,
+    upload_video_to_gemini,
+    video_signature,
+)
 from learnlens.llm import describe_api_error
 from learnlens.retrieval import create_embeddings
 from learnlens.tutor import answer_video_question
@@ -55,8 +62,6 @@ def render():
         # ADD VIDEO TO KNOWLEDGE BASE
         # -------------------------------------------
 
-        video_ref = None
-
         video_failure = st.session_state.get(
             "video_kb_failure"
         )
@@ -88,27 +93,47 @@ def render():
                     "Building semantic knowledge base from video…"
                 ):
 
-                    video_ref = upload_video_to_gemini(
-                        uploaded_video
-                    )
-
                     if (
                         "video_chunks" not in st.session_state
                         or st.session_state.get("video_kb_name")
                         != uploaded_video.name
                     ):
 
-                        video_chunks = (
-                            create_video_knowledge_chunks(
-                                video_ref,
-                                uploaded_video.name
-                            )
+                        signature = video_signature(
+                            uploaded_video.getvalue()
                         )
 
-                        if not video_chunks:
-                            raise ValueError(
-                                "Gemini returned no usable "
-                                "video segments."
+                        # Same video as before: segments from the disk
+                        # cache, no upload and no Gemini call.
+                        video_chunks = load_cached_video_segments(
+                            signature,
+                            uploaded_video.name
+                        )
+
+                        st.session_state.video_kb_cached = (
+                            video_chunks is not None
+                        )
+
+                        if video_chunks is None:
+
+                            video_chunks = (
+                                create_video_knowledge_chunks(
+                                    upload_video_to_gemini(
+                                        uploaded_video
+                                    ),
+                                    uploaded_video.name
+                                )
+                            )
+
+                            if not video_chunks:
+                                raise ValueError(
+                                    "Gemini returned no usable "
+                                    "video segments."
+                                )
+
+                            save_cached_video_segments(
+                                signature,
+                                video_chunks
                             )
 
                         video_embeddings = (
@@ -138,7 +163,9 @@ def render():
                 ):
 
                     status_badges([
-                        "Video processed by Gemini",
+                        "Segments reused from cache (no API call)"
+                        if st.session_state.get("video_kb_cached")
+                        else "Video processed by Gemini",
                         f"{len(st.session_state.video_chunks)} "
                         "timestamped segments",
                         "Embeddings ready",
@@ -202,13 +229,6 @@ def render():
                     "Please enter a question."
                 )
 
-            elif video_ref is None:
-
-                st.warning(
-                    "The video is not ready. Use "
-                    "\"Retry video processing\" above first."
-                )
-
             else:
 
                 try:
@@ -216,6 +236,12 @@ def render():
                     with st.spinner(
                         "Analyzing video…"
                     ):
+
+                        # Uploaded once per video and session, only
+                        # when a question needs the video itself.
+                        video_ref = upload_video_to_gemini(
+                            uploaded_video
+                        )
 
                         answer = (
                             answer_video_question(
@@ -249,7 +275,8 @@ def render():
             "video_chunks",
             "video_embeddings",
             "video_kb_name",
-            "video_kb_failure"
+            "video_kb_failure",
+            "video_kb_cached"
         ):
             st.session_state.pop(stale_key, None)
 
