@@ -3,7 +3,32 @@
 import streamlit as st
 from learnlens import config
 from learnlens.retrieval import build_unified_knowledge_base
+from learnlens.review_schedule import format_relative, review_rows
 from learnlens.ui.components import eyebrow_label
+
+
+def review_status() -> tuple[str, str, str] | None:
+    """(label, icon, color) of the spaced-repetition badge, or None without a schedule."""
+
+    rows = review_rows(st.session_state.get("review_schedule") or {})
+
+    if not rows:
+        return None
+
+    due = sum(1 for row in rows if row["is_due"])
+
+    if due:
+        return (
+            f"{due} topic{'s' if due != 1 else ''} due for review",
+            ":material/history:",
+            "orange"
+        )
+
+    return (
+        f"Next review {format_relative(rows[0]['due'])}",
+        ":material/event_available:",
+        "gray"
+    )
 
 
 # ===================================================
@@ -105,6 +130,14 @@ def render():
             icon=":material/pending:",
             color="gray"
         )
+
+    # Spaced repetition: visible on every tab, so a returning learner
+    # sees that reviews are waiting (see 🧠 Adaptive Assessment).
+    review_badge = review_status()
+
+    if review_badge:
+        label, icon, color = review_badge
+        st.badge(label, icon=icon, color=color)
 
     if config.MAX_CALLS_PER_SESSION > 0:
 

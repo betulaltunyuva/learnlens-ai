@@ -147,3 +147,31 @@ def test_review_question_also_reviews_its_target_topic():
     at = AppTest.from_function(script).run()
     assert not at.exception, [e.value for e in at.exception]
     assert at.session_state.result == {"Kümeleme": 1, "Hiyerarşik Kümeleme": 1, "Minkowski": 0}
+
+
+def test_sidebar_review_badge():
+    def script():
+        from datetime import datetime, timedelta, timezone
+
+        import streamlit as st
+
+        from learnlens.review_schedule import record_review
+        from learnlens.ui.sidebar import review_status
+
+        now = datetime.now(timezone.utc)
+        results = [review_status()]
+        schedule = {}
+        record_review(schedule, "Ward", True, now)                        # due in 1 day
+        st.session_state.review_schedule = schedule
+        results.append(review_status())
+        record_review(schedule, "Elbow", False, now - timedelta(hours=1))  # due since 50 minutes
+        record_review(schedule, "Linkage", True, now - timedelta(days=2))  # due since a day
+        results.append(review_status())
+        st.session_state.results = results
+
+    at = AppTest.from_function(script).run()
+    assert not at.exception, [e.value for e in at.exception]
+    none, upcoming, due = at.session_state.results
+    assert none is None
+    assert upcoming[0].startswith("Next review in 23 hours") or upcoming[0] == "Next review in 1 day"
+    assert due[0] == "2 topics due for review" and due[2] == "orange"

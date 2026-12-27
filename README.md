@@ -263,7 +263,9 @@ ask about it again (`learnlens/review_schedule.py`).
   carry a *Spaced review* badge. A review question also counts as a review of
   the topic it was asked for, even if its source is tagged differently.
 - The Mastery Dashboard lists every topic's box, next review, estimated recall,
-  reviews and lapses. The schedule is saved with the learner state.
+  reviews and lapses, and the sidebar shows on every tab how many topics are
+  due (or when the next review is). The schedule is saved with the learner
+  state.
 
 The intervals and the 90 % target are standard spaced-repetition defaults, not
 fitted to this learner: the recall figure is a scheduling heuristic, not a
