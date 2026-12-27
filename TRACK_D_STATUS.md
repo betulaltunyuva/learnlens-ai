@@ -158,6 +158,7 @@ similar questions are discarded. Each attempt also uses a different "question fo
 | Tutor conversation | `learner_mastery` | EMA, evidence 0.55, α = 0.05 (conversation-based heuristic) |
 | Tutor conversation with difficulty signal ("anlamadım", "zorlanıyorum", "karıştırıyorum", "bilmiyorum", "I'm confused" …) | `learner_mastery` | EMA, evidence 0.35, α = 0.08 |
 | Tutor conversation | `conversation_counts` | +1 per topic |
+| Quiz or diagnostic answer | `review_schedule` | Spaced repetition: Leitner box +1 if correct, back to 0 if wrong; next review after 10 min / 1 / 3 / 7 / 16 / 35 days |
 
 `new = old × (1 − α) + evidence × α`, new topics start at 0.50, one shared
 function (`ema_update`). Refused (off-material) questions do not update the model.
@@ -168,6 +169,14 @@ EMA mastery per topic with quiz and conversation counts, and
 **🧠 Likely Misconceptions** — the last 3 incorrect answers with topic, question,
 student answer, correct answer, explanation and source citation (nothing that did
 not come from the student's own answers).
+
+**Spaced repetition** (`learnlens/review_schedule.py`): estimated recall
+`exp(−t / stability)` with the stability chosen so recall reaches 90 % when a
+box's interval has passed; a topic is due at that point. The Assessment tab asks
+about due topics of the loaded material first (lowest recall first, *Spaced
+review* badge), the dashboard lists the schedule and the sidebar shows how many
+topics are due. A heuristic schedule with standard defaults, not a fitted memory
+model.
 
 ## Diagnostic / cold start
 
@@ -270,12 +279,18 @@ The real question repetition rate is shown next to it.
 | Persistence across sessions | `learner_state.json` (or one file per visitor in multi-user mode), self-repairing on load | ✅ Done |
 | RAGAS evaluation | Single question + quota-safe batch benchmark, JSON/CSV export | ✅ Done |
 | Simulated student profiles across multiple sessions | Synthetic 3-profile × 2-session benchmark | ✅ Done (synthetic) |
+| Spaced repetition | Leitner boxes + forgetting curve, due topics asked first | ✅ Done (heuristic) |
+| Real-student evaluation | Pilot study kit in `pilot_study/` (protocol, tests, SUS, exact Wilcoxon analysis) | ⏳ Prepared, not run |
 
 ### Optional enhancements
 
-Not implemented / intentionally out of current scope: flashcards / spaced
-repetition, study schedule, audio tutor, course map visualization, login /
-multi-user accounts.
+Implemented beyond the core requirements: clickable citations with source
+previews (PDF page, slide, video moment), hybrid retrieval (embeddings + BM25,
+compared side by side in `scripts/run_eval.py`), spaced repetition, cached video
+segments for repeatable evaluations, and a pilot study kit.
+
+Not implemented / intentionally out of current scope: flashcards, audio tutor,
+course map visualization, login / multi-user accounts.
 
 ## Known limitations
 
@@ -294,7 +309,8 @@ multi-user accounts.
 - The RAGAS judge is a separate Gemini model (`LEARNLENS_JUDGE_MODEL`), checked by
   a calibration step; lite judges proved unreliable for faithfulness and the
   free tier's judge quota is small, so large full runs need a paid tier.
-- The personalization benchmark is simulated; there is no real-student study.
+- The personalization benchmark is simulated; there is no real-student study
+  yet (the kit in `pilot_study/` is ready but has not been run).
 - Assessment questions are text-only; questions that would need a figure are
   rejected rather than shown with the figure.
 - Uploaded material lives in the Streamlit session; it must be re-uploaded after

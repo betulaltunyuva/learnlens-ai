@@ -68,7 +68,8 @@ knowledge base and builds a tutor around it:
 - **Spaced repetition**: every topic gets a next review date from a forgetting
   curve, and the assessment asks about due topics first.
 - **Built-in evaluation**: RAGAS metrics, a team-built benchmark, refusal accuracy,
-  citation matching and question repetition rate.
+  citation matching and question repetition rate — plus a ready-to-run
+  [pilot study kit](pilot_study/) for testing with real students.
 
 ## Why LearnLens AI is different
 
@@ -536,8 +537,9 @@ are kept and the error is recorded as `ragas_error`.
 
 - The learner model is a transparent heuristic (EMA), not a validated
   psychometric model; conversation evidence in particular is a heuristic.
-- No study with real students has been run; the personalization benchmark is
-  synthetic.
+- No study with real students has been run yet (the [pilot study kit](pilot_study/)
+  is ready); the personalization benchmark is synthetic.
+- Spaced-repetition intervals are standard defaults, not fitted to learners.
 - Canonical topics rely on knowledge tags; without tags the generator's
   free-text topic is used. Tag topics are broad sections.
 - Gemini free-tier quotas are small. RAGAS makes many calls per case, so the Full
