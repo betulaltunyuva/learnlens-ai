@@ -9,6 +9,7 @@ LearnLens AI
 ## Links
 
 - Demo video: https://youtu.be/5sruuk1WHsA
+- Live demo: https://learnlens-ai-demo.streamlit.app
 - Code: https://github.com/betulaltunyuva/learnlens-ai
 - Devpost: https://devpost.com/software/learnlens-ai-aolqb2
 

@@ -25,6 +25,13 @@
     <img src="https://img.youtube.com/vi/5sruuk1WHsA/maxresdefault.jpg" alt="Watch the LearnLens AI demo video on YouTube" width="720">
   </a><br>
   <b>▶ <a href="https://youtu.be/5sruuk1WHsA">Watch the 3-minute demo</a></b>
+  &nbsp;·&nbsp;
+  <b>🚀 <a href="https://learnlens-ai-demo.streamlit.app">Try the live demo</a></b>
+</p>
+
+<p align="center">
+  <a href="https://learnlens-ai-demo.streamlit.app"><img alt="Open the live demo on Streamlit" src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg"></a><br>
+  <sub>Sample material to upload: <a href="sample_materials/">sample_materials/</a> (slides, PDF notes, a 2-minute lecture video). The public demo allows 40 AI requests per visitor session.</sub>
 </p>
 
 <p align="center">
@@ -645,8 +652,9 @@ The app opens at http://localhost:8501. Local files created while running
    account that owns this repository.
 2. **Create app → Deploy a public app from GitHub**: repository
    `betulaltunyuva/learnlens-ai`, branch `main`, main file `app.py`.
-3. **Advanced settings**: Python **3.10** (the version the lockfile is tested
-   with) and these **Secrets**:
+3. **Advanced settings**: Python **3.11** (Community Cloud no longer offers
+   3.10; CI also tests 3.11 with the newest dependency versions, which is what
+   Community Cloud installs from `requirements.txt`) and these **Secrets**:
 
    ```toml
    GEMINI_API_KEY = "your-key"
@@ -657,6 +665,9 @@ The app opens at http://localhost:8501. Local files created while running
    Root-level secrets are exposed as environment variables, which is how
    LearnLens reads them.
 4. **Deploy**, then put the app link in this README and on Devpost.
+
+The live demo runs at **https://learnlens-ai-demo.streamlit.app** with exactly
+these settings.
 
 Things to know about a public demo:
 

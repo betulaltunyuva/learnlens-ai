@@ -36,3 +36,24 @@ jobs:
         env:
           GEMINI_API_KEY: ci-dummy-key
         run: pytest
+
+  # The live demo on Streamlit Community Cloud runs Python 3.11 and installs
+  # the newest versions allowed by requirements.txt (not the lockfile). This
+  # job does the same, so a new release that breaks the demo shows up here.
+  latest-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the newest allowed versions (like Community Cloud)
+        run: pip install -r requirements-dev.txt
+
+      - name: Tests (offline, no Gemini calls)
+        env:
+          GEMINI_API_KEY: ci-dummy-key
+        run: pytest
