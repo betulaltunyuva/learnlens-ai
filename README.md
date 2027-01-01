@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white">
   <img alt="Google Gemini" src="https://img.shields.io/badge/Google%20Gemini-API-8E75B2?logo=googlegemini&logoColor=white">
   <img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-0.4.4-0F172A">
@@ -571,7 +571,7 @@ are kept and the error is recorded as `ragas_error`.
 
 ## Tech stack
 
-- **Python 3.10+**, **Streamlit** (UI)
+- **Python 3.11+**, **Streamlit** (UI)
 - **Google Gemini** via the `google-genai` SDK
   - `gemini-3.5-flash-lite` — answers, question generation and verification,
     grading, video segmentation, knowledge tagging
@@ -585,7 +585,7 @@ are kept and the error is recorded as `ragas_error`.
 
 ## Installation
 
-Requirements: Python 3.10 or newer and a Gemini API key
+Requirements: Python 3.11 or newer and a Gemini API key
 (free at [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ```bash
@@ -652,9 +652,9 @@ The app opens at http://localhost:8501. Local files created while running
    account that owns this repository.
 2. **Create app → Deploy a public app from GitHub**: repository
    `betulaltunyuva/learnlens-ai`, branch `main`, main file `app.py`.
-3. **Advanced settings**: Python **3.11** (Community Cloud no longer offers
-   3.10; CI also tests 3.11 with the newest dependency versions, which is what
-   Community Cloud installs from `requirements.txt`) and these **Secrets**:
+3. **Advanced settings**: Python **3.11** (CI also tests it with the newest
+   dependency versions, which is what Community Cloud installs from
+   `requirements.txt`) and these **Secrets**:
 
    ```toml
    GEMINI_API_KEY = "your-key"

@@ -1,7 +1,7 @@
-# LearnLens AI — Python 3.10+
+# LearnLens AI — Python 3.11+
 # Tested with the versions noted in comments.
 
-# UI (tested 1.64.0; uses width="stretch", st.toggle, ProgressColumn)
+# UI (tested 1.69.0; uses width="stretch", st.toggle, ProgressColumn)
 streamlit>=1.50,<2
 
 # Gemini SDK: generation, embeddings, Files API (tested 2.25.0)

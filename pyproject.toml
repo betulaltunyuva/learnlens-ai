@@ -2,12 +2,12 @@
 name = "learnlens-ai"
 version = "0.2.0"
 description = "Multimodal, source-grounded adaptive AI tutor (Streamlit + Gemini)."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["venv"]
 
 [tool.ruff.lint]
@@ -20,7 +20,7 @@ addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 files = ["learnlens"]
 ignore_missing_imports = true
 warn_unused_ignores = true

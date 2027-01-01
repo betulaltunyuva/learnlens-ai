@@ -5,7 +5,7 @@ from packaging.utils import canonicalize_name
 
 def env_variants():
     # Evaluate markers for both CI (Linux) and local (Windows) so neither misses a dependency.
-    base = {"python_version": "3.10", "python_full_version": "3.10.0", "implementation_name": "cpython",
+    base = {"python_version": "3.11", "python_full_version": "3.11.0", "implementation_name": "cpython",
             "platform_python_implementation": "CPython", "extra": ""}
     yield {**base, "sys_platform": "linux", "platform_system": "Linux", "os_name": "posix"}
     yield {**base, "sys_platform": "win32", "platform_system": "Windows", "os_name": "nt"}
@@ -43,7 +43,7 @@ while queue:
         if ok:
             queue.append((sub, frozenset(sub.extras)))
 
-lines = ["# Exact versions LearnLens was tested with (Python 3.10).",
+lines = ["# Exact versions LearnLens was tested with (Python 3.11).",
          "# Generated from requirements.txt and the tested environment; CI installs this file.",
          "# Regenerate after changing requirements.txt:  python scripts/make_lock.py", ""]
 lines += sorted(f"{metadata.distribution(n).metadata['Name']}=={v}" for n, (v, _) in seen.items())
